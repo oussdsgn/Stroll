@@ -19,7 +19,10 @@ Built with Expo SDK 58, Expo Router and React Native Reanimated.
 ### How steps are counted
 
 - **Live walks** use the phone's step counter through `Pedometer.watchStepCount` from `expo-sensors` (Core Motion on iOS, the step sensor on Android).
-- **iOS** also reads the last 7 days of steps from the phone with `Pedometer.getStepCountAsync`, so walking without the app open still counts towards goals, streaks and XP. Android only offers live counting through this API; whole-day history on Android would need Health Connect.
+- **Whole-day history**, so walking without the app open still counts towards goals, streaks and XP:
+  - **iOS** reads the last 7 days from Core Motion with `Pedometer.getStepCountAsync`.
+  - **Android** reads the last 7 days from **Health Connect** (`react-native-health-connect` 5.2, the last release for React Native 0.88). Stroll asks for read access to Steps during onboarding, and Profile › Step history shows the status with a Connect / Manage button. Health Connect only has steps if something records them: the phone itself on Android 14+ (on supported devices), Google Fit, Samsung Health or a watch app.
+  - A day's total is whichever is higher: the phone's count or the steps from walks in Stroll, so nothing is counted twice.
 - **Demo mode**: when no step counter is available (web, a simulator, or access refused), steps are simulated at a calm walking pace (about 100 a minute). The walk screen says so and offers a fast-forward button.
 
 ### Rules
@@ -29,7 +32,7 @@ Built with Expo SDK 58, Expo Router and React Native Reanimated.
 - A streak is consecutive days at or above your daily goal.
 - Distance = steps × stride length. Calories ≈ 0.5 kcal per kg of body weight per 1,000 steps.
 
-All data is stored on the phone with AsyncStorage.
+All data is stored on the phone with AsyncStorage. Stroll only reads from Health Connect; it never writes to it.
 
 ## Run it
 
@@ -39,7 +42,7 @@ npx expo start
 ```
 
 - **iPhone**: scan the QR code with the camera to open it in Expo Go. The step counter works there.
-- **Android**: Expo Go doesn't include the activity-recognition permission the step counter needs, so use a development build:
+- **Android**: Expo Go includes neither the activity-recognition permission nor Health Connect, so use a development build:
 
   ```bash
   npx eas-cli@latest build --profile development --platform android
@@ -57,6 +60,8 @@ npx eas-cli@latest submit --platform ios                        # App Store / Te
 ```
 
 The bundle id and Android package are `com.oussdsgn.stroll` (`app.json`).
+
+Before publishing on Google Play, declare the Health Connect Steps read access in the Play Console (Google reviews it, which can take a week or more), and add a privacy policy screen: Health Connect opens the app with `androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE` when someone taps "privacy policy" in its permission dialog. Installing an APK directly (the `preview` profile) needs neither.
 
 ## Checks
 
@@ -77,6 +82,7 @@ src/app/               screens (Expo Router)
 src/components/        walk-scene (the animated walker), confetti, icons, shared UI
 src/lib/game.ts        XP, levels, quests, streaks, badges (pure functions)
 src/lib/store.tsx      saved state, step counter and the walk session
+src/lib/health*.ts     Health Connect step history (Android; no-op elsewhere)
 src/constants/         colours and fonts
 assets/images/stroll/  illustrations and the walker's animation layers
 ```

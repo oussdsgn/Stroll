@@ -3,6 +3,7 @@ import { Pedometer } from 'expo-sensors';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import { readHealthSteps, requestHealthSteps } from './health';
 import { applyWalk, blankState, dayKey, lastDays, settleQuests, type StrollState, type WalkResult } from './game';
 
 const KEY = 'stroll-state-v1';
@@ -41,6 +42,8 @@ type Ctx = {
   lastResult: WalkResult | null;
   clearResult: () => void;
   requestStepPermission: () => Promise<boolean>;
+  /** Re-reads the phone's step history (iOS Pedometer / Android Health Connect). */
+  refreshHistory: () => Promise<void>;
 };
 
 const StoreContext = createContext<Ctx | null>(null);
@@ -85,18 +88,24 @@ export function StrollProvider({ children }: { children: ReactNode }) {
 
   const update = useCallback((fn: (s: StrollState) => StrollState) => setState(fn), []);
 
-  // ---- iOS: read the phone's own step history for the last 7 days ---------
+  // ---- the phone's own step history for the last 7 days --------------------
+  // iOS: Core Motion via the Pedometer. Android: Health Connect (when the user allowed it).
   const syncHistory = useCallback(async () => {
-    if (Platform.OS !== 'ios' || !(await sensorReady())) return;
     const days = lastDays(7);
-    const counts: Record<string, number> = {};
-    for (const k of days) {
-      const start = new Date(`${k}T00:00:00`);
-      const end = new Date(Math.min(start.getTime() + 86_400_000, Date.now()));
-      try {
-        counts[k] = (await Pedometer.getStepCountAsync(start, end)).steps;
-      } catch {}
+    let counts: Record<string, number> = {};
+    if (Platform.OS === 'ios') {
+      if (!(await sensorReady())) return;
+      for (const k of days) {
+        const start = new Date(`${k}T00:00:00`);
+        const end = new Date(Math.min(start.getTime() + 86_400_000, Date.now()));
+        try {
+          counts[k] = (await Pedometer.getStepCountAsync(start, end)).steps;
+        } catch {}
+      }
+    } else if (Platform.OS === 'android') {
+      counts = await readHealthSteps(days);
     }
+    if (!Object.keys(counts).length) return;
     setState((prev) => {
       const next: StrollState = { ...prev, days: { ...prev.days } };
       for (const [k, steps] of Object.entries(counts)) {
@@ -122,6 +131,8 @@ export function StrollProvider({ children }: { children: ReactNode }) {
     try {
       if (!(await Pedometer.isAvailableAsync())) return false;
       const r = await Pedometer.requestPermissionsAsync();
+      // Android: also offer Health Connect, so steps walked outside the app count too.
+      if (Platform.OS === 'android') await requestHealthSteps();
       if (r.granted) syncHistory();
       return r.granted;
     } catch {
@@ -227,8 +238,9 @@ export function StrollProvider({ children }: { children: ReactNode }) {
       lastResult,
       clearResult: () => setLastResult(null),
       requestStepPermission,
+      refreshHistory: syncHistory,
     }),
-    [ready, state, update, session, startWalk, togglePause, toggleFast, finishWalk, discardWalk, lastResult, requestStepPermission],
+    [ready, state, update, session, startWalk, togglePause, toggleFast, finishWalk, discardWalk, lastResult, requestStepPermission, syncHistory],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
