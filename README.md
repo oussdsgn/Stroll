@@ -4,6 +4,8 @@ Walk, run, ride, swim. Every move counts. Stroll is a multi-sport activity track
 
 Built with Expo SDK 58, Expo Router and React Native Reanimated.
 
+The look is liquid glass over Stroll's park scene: on iOS 26 it uses Apple's Liquid Glass through `expo-glass-effect`; on Android, older iOS and the web it is frosted glass (`expo-blur` blurring each screen's backdrop, a light sheen and a bright rim), see `src/components/glass.tsx`.
+
 ## What's in the app
 
 | Screen | What it does |

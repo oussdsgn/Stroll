@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg';
 
+import { BlurredPark, GlassScreen } from '@/components/glass';
 import { CountUp } from '@/components/count-up';
 import { BackIcon, BoltIcon, CheckIcon } from '@/components/icons';
 import { BigButton, Card, RoundButton, T } from '@/components/ui';
@@ -32,7 +33,8 @@ export default function ChallengeScreen() {
   const upcoming = [1, 2].map((d) => ({ d, c: challengeFor(dayKey(now + d * 86_400_000)) }));
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.page }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24, paddingHorizontal: 20, gap: 14 }}>
+    <GlassScreen backdrop={<BlurredPark shift={0.15} />}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24, paddingHorizontal: 20, gap: 14 }}>
       <RoundButton label="Back" onPress={() => router.back()}>
         <BackIcon color={C.ink} />
       </RoundButton>
@@ -132,6 +134,7 @@ export default function ChallengeScreen() {
         })}
       </View>
     </ScrollView>
+    </GlassScreen>
   );
 }
 

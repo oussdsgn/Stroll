@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackIcon, CloseIcon } from '@/components/icons';
+import { BlurredPark, GlassScreen } from '@/components/glass';
 import { Card, RoundButton, SportIcon, T } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { fmt, mmss, monthlyTotals, pace, sessionLine, sessionTitle, speedKmh, SPORT_LIST, SPORTS, swimPace, type Sport } from '@/lib/game';
@@ -35,7 +36,8 @@ export default function Workout() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.page }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24, paddingHorizontal: 20, gap: 14 }}>
+    <GlassScreen backdrop={<BlurredPark shift={0.6} />}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24, paddingHorizontal: 20, gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <RoundButton label="Back" onPress={() => router.back()}>
           <BackIcon color={C.ink} />
@@ -178,11 +180,12 @@ export default function Workout() {
         </Card>
       )}
     </ScrollView>
+    </GlassScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  tab: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#fff', borderRadius: 99, paddingHorizontal: 13, paddingVertical: 9 },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 99, paddingHorizontal: 13, paddingVertical: 9 },
   tabDot: { width: 8, height: 8, borderRadius: 4 },
   chart: { height: 176, marginTop: 14, flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   col: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' },
@@ -191,8 +194,8 @@ const styles = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14, backgroundColor: C.ink, borderRadius: 99, padding: 6 },
   pillT: { flex: 1, color: '#fff', textAlign: 'center', fontSize: 12 },
   pillGo: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  plan: { backgroundColor: '#fff', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7 },
-  planRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 10 },
+  plan: { backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7 },
+  planRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 10 },
   stripe: { width: 6, alignSelf: 'stretch', borderRadius: 99 },
   tag: { borderRadius: 99, paddingHorizontal: 9, paddingVertical: 4 },
   icon: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },

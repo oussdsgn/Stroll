@@ -10,9 +10,11 @@ import { T } from './ui';
  * Draws a recorded GPS route, scaled to fit, over a soft illustrated park-map background.
  * It is a drawing of the route's shape, not a street map, so it needs no map service or key.
  */
-export function RouteMap({ route, height, color = C.purple, radius = 22, style, label }: { route: [number, number][]; height: number; color?: string; radius?: number; style?: StyleProp<ViewStyle>; label?: string }) {
-  const [w, setW] = useState(0);
-  const pad = 26;
+export function RouteMap({ route, height, width, color = C.purple, radius = 22, style, label }: { route: [number, number][]; height: number; width?: number; color?: string; radius?: number; style?: StyleProp<ViewStyle>; label?: string }) {
+  const [measured, setW] = useState(0);
+  const w = width ?? measured;
+  const pad = Math.min(26, height * 0.18);
+  const thin = height < 100;
   let d = '';
   let startPt: [number, number] | null = null;
   let endPt: [number, number] | null = null;
@@ -36,16 +38,16 @@ export function RouteMap({ route, height, color = C.purple, radius = 22, style, 
     endPt = pts[pts.length - 1];
   }
   return (
-    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={[{ height, borderRadius: radius, overflow: 'hidden', backgroundColor: C.mapBg }, style]}>
+    <View onLayout={width ? undefined : (e) => setW(e.nativeEvent.layout.width)} style={[{ height, width, borderRadius: radius, overflow: 'hidden', backgroundColor: C.mapBg }, style]}>
       {w ? (
         <Svg width={w} height={height} style={StyleSheet.absoluteFill}>
           <Rect x={w * 0.55} y={-10} width={w * 0.35} height={height * 0.42} rx={18} fill={C.mapPark} />
           <Rect x={w * 0.05} y={height * 0.55} width={w * 0.26} height={height * 0.35} rx={16} fill={C.mapPark} />
           <Rect x={w * 0.68} y={height * 0.58} width={w * 0.14} height={height * 0.18} rx={8} fill={C.lavender2} />
-          <Path d={`M-10 ${height * 0.33} L${w + 10} ${height * 0.25} M${w * 0.36} -10 L${w * 0.43} ${height + 10} M-10 ${height * 0.8} L${w + 10} ${height * 0.72} M${w * 0.84} -10 L${w * 0.79} ${height + 10}`} stroke="#fff" strokeWidth={10} strokeLinecap="round" fill="none" />
-          {d ? <Path d={d} stroke={color} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" /> : null}
-          {startPt ? <Circle cx={startPt[0]} cy={startPt[1]} r={7} fill="#fff" stroke={color} strokeWidth={4} /> : null}
-          {endPt ? <Circle cx={endPt[0]} cy={endPt[1]} r={8} fill={C.lime} stroke={C.ink} strokeWidth={3} /> : null}
+          <Path d={`M-10 ${height * 0.33} L${w + 10} ${height * 0.25} M${w * 0.36} -10 L${w * 0.43} ${height + 10} M-10 ${height * 0.8} L${w + 10} ${height * 0.72} M${w * 0.84} -10 L${w * 0.79} ${height + 10}`} stroke="#fff" strokeWidth={thin ? 5 : 10} strokeLinecap="round" fill="none" />
+          {d ? <Path d={d} stroke={color} strokeWidth={thin ? 3.5 : 5} strokeLinecap="round" strokeLinejoin="round" fill="none" /> : null}
+          {startPt ? <Circle cx={startPt[0]} cy={startPt[1]} r={thin ? 4 : 7} fill="#fff" stroke={color} strokeWidth={thin ? 2.5 : 4} /> : null}
+          {endPt ? <Circle cx={endPt[0]} cy={endPt[1]} r={thin ? 5 : 8} fill={C.lime} stroke={C.ink} strokeWidth={thin ? 2 : 3} /> : null}
         </Svg>
       ) : null}
       {!d && label ? (

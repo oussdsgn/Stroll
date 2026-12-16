@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BoltIcon, FlagIcon, FlameIcon, LockIcon, MountainIcon, StarIcon, StepsIcon } from '@/components/icons';
 import { Bar, Pill, SectionHead, SportIcon, T } from '@/components/ui';
+import { BlurredPark, GlassScreen } from '@/components/glass';
 import { C, TAB_SPACE } from '@/constants/theme';
 import { BADGES, bestStreak, fmt, isActiveDay, keyToDate, level, levelTitle, quests, streak, todayKey, weekKeys, type Badge, type Quest } from '@/lib/game';
 import { useStroll } from '@/lib/store';
@@ -73,7 +74,8 @@ export default function Quests() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.page }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: TAB_SPACE + insets.bottom + 8, paddingHorizontal: 20, gap: 12 }}>
+    <GlassScreen backdrop={<BlurredPark shift={0.7} />}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: TAB_SPACE + insets.bottom + 8, paddingHorizontal: 20, gap: 12 }}>
       <T w="heavy" style={{ fontSize: 28 }}>
         Quests
       </T>
@@ -152,18 +154,19 @@ export default function Quests() {
         })}
       </View>
     </ScrollView>
+    </GlassScreen>
   );
 }
 
 const styles = StyleSheet.create({
   level: { backgroundColor: C.purple, borderRadius: 24, padding: 14, flexDirection: 'row', gap: 14, alignItems: 'center' },
   lvBadge: { width: 62, height: 62, borderRadius: 20, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: '#fff', borderRadius: 22, paddingHorizontal: 14, paddingVertical: 12 },
+  card: { backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 26, paddingHorizontal: 14, paddingVertical: 12 },
   day: { width: 34, height: 34, borderRadius: 17 },
   dayOff: { borderWidth: 2, borderStyle: 'dashed', borderColor: '#C9C9D6' },
-  quest: { backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  quest: { backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 22, paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
   qIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  badge: { width: '23.3%', alignItems: 'center', gap: 4, backgroundColor: '#fff', borderRadius: 18, paddingVertical: 10, paddingHorizontal: 4 },
+  badge: { width: '23.3%', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 18, paddingVertical: 10, paddingHorizontal: 4 },
   medal: { width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
 });

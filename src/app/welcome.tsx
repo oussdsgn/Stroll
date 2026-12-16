@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArrowIcon, StepsIcon } from '@/components/icons';
 import { BigButton, T } from '@/components/ui';
+import { BlurredPark, GlassScreen } from '@/components/glass';
 import { C, F } from '@/constants/theme';
 import { useStroll } from '@/lib/store';
 
@@ -43,7 +44,8 @@ export default function Welcome() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.purple }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <GlassScreen bg={C.purple} backdrop={<><BlurredPark shift={0.3} /><View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(110,94,240,0.72)' }} /></>}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: insets.bottom + 24, paddingHorizontal: 20, gap: 16 }} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={styles.mark}>
@@ -100,13 +102,14 @@ export default function Welcome() {
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
+    </GlassScreen>
   );
 }
 
 const styles = StyleSheet.create({
   mark: { width: 32, height: 32, borderRadius: 11, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 6 },
-  tile: { width: '47.5%', height: 168, borderRadius: 28, overflow: 'hidden' },
+  tile: { width: '47.5%', height: 168, borderRadius: 28, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' },
   tag: { position: 'absolute', left: 12, top: 12, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5, zIndex: 2 },
-  input: { height: 54, borderRadius: 99, backgroundColor: 'rgba(255,255,255,.16)', paddingHorizontal: 20, fontFamily: F.bold, fontSize: 15, color: '#fff' },
+  input: { height: 54, borderRadius: 99, backgroundColor: 'rgba(255,255,255,.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', paddingHorizontal: 20, fontFamily: F.bold, fontSize: 15, color: '#fff' },
 });

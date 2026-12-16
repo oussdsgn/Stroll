@@ -4,20 +4,21 @@ import { Fragment } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ChartIcon, HomeIcon, TrophyIcon, UserIcon, WalkIcon } from '@/components/icons';
+import { Glass } from '@/components/glass';
+import { ChartIcon, HomeIcon, PlusIcon, TrophyIcon, UserIcon, WalkIcon } from '@/components/icons';
 import { C } from '@/constants/theme';
 import { useStroll } from '@/lib/store';
 
 const ICONS = { index: HomeIcon, activity: ChartIcon, quests: TrophyIcon, profile: UserIcon } as const;
 const LABELS = { index: 'Home', activity: 'Activity', quests: 'Quests', profile: 'Profile' } as const;
 
-/** Dark floating pill: four tabs with a purple "start an activity" button in the middle. */
+/** Floating glass capsule: four tabs with a lime "start a workout" button in the middle. */
 function PillBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { live } = useStroll();
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-      <View style={styles.bar}>
+      <Glass radius={99} style={styles.bar}>
         {state.routes.map((route, i) => {
           const name = route.name as keyof typeof ICONS;
           const Icon = ICONS[name];
@@ -30,8 +31,10 @@ function PillBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
                   accessibilityRole="button"
                   accessibilityLabel={live ? 'Back to your workout' : 'Start an activity'}
                   onPress={() => router.push(live ? '/live' : '/start')}
-                  style={({ pressed }) => [styles.start, live && { backgroundColor: C.lime }, pressed && { transform: [{ scale: 0.94 }] }]}>
-                  <WalkIcon size={24} color={live ? C.ink : '#fff'} />
+                  style={({ pressed }) => [pressed && { transform: [{ scale: 0.94 }] }]}>
+                  <Glass tone={live ? 'purple' : 'lime'} radius={30} interactive style={styles.start}>
+                    {live ? <WalkIcon size={24} color="#fff" /> : <PlusIcon size={26} color={C.ink} />}
+                  </Glass>
                 </Pressable>
               ) : null}
               <Pressable
@@ -43,12 +46,12 @@ function PillBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
                   if (!focused && !e.defaultPrevented) navigateToTab(route.key);
                 }}
                 style={[styles.tab, focused && styles.tabOn]}>
-                <Icon color={focused ? C.ink : C.mutedOnDark} />
+                <Icon color={focused ? C.purpleDeep : '#2E2E48'} />
               </Pressable>
             </Fragment>
           );
         })}
-      </View>
+      </Glass>
     </View>
   );
 }
@@ -57,7 +60,7 @@ export default function TabsLayout() {
   const { state } = useStroll();
   if (!state.onboarded) return <Redirect href="/welcome" />;
   return (
-    <Tabs tabBar={(p) => <PillBar {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.page } }}>
+    <Tabs tabBar={(p) => <PillBar {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: '#CFC7F4' } }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="activity" />
       <Tabs.Screen name="quests" />
@@ -67,22 +70,9 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20 },
-  bar: {
-    height: 68,
-    borderRadius: 99,
-    backgroundColor: C.ink,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    paddingHorizontal: 8,
-    shadowColor: C.ink,
-    shadowOpacity: 0.25,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 10,
-  },
-  tab: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
-  tabOn: { backgroundColor: C.lime },
-  start: { width: 60, height: 60, borderRadius: 30, backgroundColor: C.purple, borderWidth: 4, borderColor: C.ink, alignItems: 'center', justifyContent: 'center' },
+  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 18 },
+  bar: { height: 68, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 6, shadowColor: '#2B226E', shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } },
+  tab: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+  tabOn: { backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 1, borderColor: '#fff' },
+  start: { width: 60, height: 60, alignItems: 'center', justifyContent: 'center' },
 });

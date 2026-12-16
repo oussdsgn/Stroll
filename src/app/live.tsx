@@ -6,19 +6,21 @@ import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import { BlurredPark, Glass, GlassButton, GlassScreen } from '@/components/glass';
 import { ChevronDownIcon, FastIcon, PauseIcon, PlayIcon, PlusIcon, StopIcon } from '@/components/icons';
 import { RouteMap } from '@/components/route-map';
 import { SportScene } from '@/components/sport-scene';
-import { Bar, T, TickBar } from '@/components/ui';
+import { Bar, T } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { challengeFor, fmt, mmss, pace, sessionKcal, speedKmh, SPORTS, stepsOn, swimPace, todayKey } from '@/lib/game';
 import { useStroll } from '@/lib/store';
 
+// Each sport's glass: the sheet tone, text colours, inner tiles and the pause button.
 const THEME = {
-  walk: { bg: C.page, fg: C.ink, sub: C.muted, tile: '#fff', accent: C.purple },
-  run: { bg: C.ink, fg: '#fff', sub: C.mutedOnDark, tile: C.ink2, accent: C.purple },
-  cycle: { bg: '#FFF6EF', fg: C.ink, sub: C.muted, tile: '#fff', accent: C.orange },
-  swim: { bg: '#EEF8FD', fg: C.ink, sub: '#4C6A78', tile: '#fff', accent: C.sky },
+  walk: { bg: '#C9E38D', sheet: 'sheet', fg: C.ink, sub: C.muted, tile: 'rgba(255,255,255,0.55)', rim: 'rgba(255,255,255,0.85)', main: 'purple', mainFg: '#fff' },
+  run: { bg: '#1E1A40', sheet: 'darkSheet', fg: '#fff', sub: '#C9C6E8', tile: 'rgba(255,255,255,0.08)', rim: 'rgba(255,255,255,0.14)', main: 'lime', mainFg: C.ink },
+  cycle: { bg: '#C9E38D', sheet: 'sheet', fg: C.ink, sub: C.muted, tile: 'rgba(255,255,255,0.55)', rim: 'rgba(255,255,255,0.85)', main: 'purple', mainFg: '#fff' },
+  swim: { bg: '#3FA6DD', sheet: 'sheet', fg: C.ink, sub: C.skyInk, tile: 'rgba(255,255,255,0.55)', rim: 'rgba(255,255,255,0.85)', main: 'sky', mainFg: '#fff' },
 } as const;
 const MAX_HR = 190;
 const zoneOf = (bpm: number) => Math.min(5, Math.max(1, Math.floor(((bpm / MAX_HR) * 100 - 50) / 10) + 1));
@@ -30,6 +32,7 @@ export default function Live() {
   const { height: winH } = useWindowDimensions();
   const { state, live, togglePause, toggleFast, addLap, finishWorkout, discardWorkout } = useStroll();
   const [confirm, setConfirm] = useState(false);
+  const [bigMap, setBigMap] = useState(false);
   const leaving = useRef(false);
 
   useEffect(() => {
@@ -41,7 +44,7 @@ export default function Live() {
   const th = THEME[sport];
   const meta = SPORTS[sport];
   const resting = live.paused || live.idle;
-  const stageH = Math.min(320, Math.max(240, winH * 0.36));
+  const stageH = Math.round(winH * (sport === 'swim' ? 0.5 : sport === 'cycle' ? 0.56 : 0.6));
   const demo = live.stepSource === 'demo' || (sport === 'cycle' && live.gps !== 'on');
   const kcal = sessionKcal(state, sport, live.secs);
   const c = challengeFor();
@@ -66,7 +69,7 @@ export default function Live() {
 
   const stateLabel = live.paused ? 'Paused' : live.idle ? 'Resting' : meta.verb;
   const tile = (label: string, value: string, unit?: string, tint?: string, ink?: string) => (
-    <View style={[styles.tile, { backgroundColor: tint ?? th.tile }]}>
+    <View style={[styles.tile, { backgroundColor: tint ?? th.tile, borderColor: th.rim }]}>
       <T style={{ fontSize: 11, color: ink ?? th.sub }}>{label}</T>
       <T w="heavy" style={{ fontSize: 20, color: tint ? C.ink : th.fg }}>
         {value}
@@ -85,20 +88,20 @@ export default function Live() {
     const left = brisk ? c.intervals.brisk * 60 - inCycle : cycleSecs - inCycle;
     coach =
       round < c.intervals.rounds ? (
-        <View style={[styles.coach, { backgroundColor: brisk ? C.purple : C.ink }]}>
+        <Glass tone={brisk ? 'purple' : 'dark'} radius={20} style={styles.coach}>
           <T style={{ fontSize: 11, color: C.lavender }}>
-            Challenge · round {round + 1} of {c.intervals.rounds}
+            Challenge, round {round + 1} of {c.intervals.rounds}
           </T>
-          <T w="heavy" style={{ fontSize: 14, color: '#fff' }}>
+          <T w="heavy" style={{ fontSize: 15, color: '#fff' }}>
             {brisk ? 'Brisk pace' : 'Easy pace'} · {mmss(left)} left
           </T>
-        </View>
+        </Glass>
       ) : (
-        <View style={[styles.coach, { backgroundColor: C.lime }]}>
-          <T w="heavy" style={{ fontSize: 14 }}>
+        <Glass tone="lime" radius={20} style={styles.coach}>
+          <T w="heavy" style={{ fontSize: 15 }}>
             Intervals done!
           </T>
-        </View>
+        </Glass>
       );
   }
 
@@ -123,7 +126,7 @@ export default function Live() {
             </T>
           </View>
         </View>
-        <TickBar pct={pct} />
+        <Bar pct={pct} height={12} color={C.purple} track="rgba(23,23,43,0.08)" style={{ marginTop: 0 }} />
         <View style={styles.row3}>
           {tile('Time', mmss(live.secs))}
           {tile('Distance', (live.meters / 1000).toFixed(2), 'km')}
@@ -157,7 +160,7 @@ export default function Live() {
           {tile('Calories', fmt(kcal))}
         </View>
         {live.hr ? (
-          <View style={[styles.panel, { backgroundColor: th.tile }]}>
+          <View style={[styles.panel, { backgroundColor: th.tile, borderColor: th.rim }]}>
             <View style={styles.between}>
               <T w="heavy" style={{ color: th.fg, fontSize: 13 }}>
                 Heart rate · {live.hr} bpm
@@ -174,7 +177,7 @@ export default function Live() {
           </View>
         ) : null}
         {live.splits.length ? (
-          <View style={[styles.panel, { backgroundColor: th.tile, gap: 6 }]}>
+          <View style={[styles.panel, { backgroundColor: th.tile, borderColor: th.rim, gap: 6 }]}>
             <T w="heavy" style={{ color: th.fg, fontSize: 13 }}>
               Splits
             </T>
@@ -206,7 +209,7 @@ export default function Live() {
         <View style={[styles.bigRow, { alignItems: 'center' }]}>
           <View style={{ width: 150, height: 96 }}>
             <Svg width={150} height={96} style={StyleSheet.absoluteFill}>
-              <Path d="M15 85 A60 60 0 0 1 135 85" fill="none" stroke={C.orangeSoft} strokeWidth={14} strokeLinecap="round" />
+              <Path d="M15 85 A60 60 0 0 1 135 85" fill="none" stroke="rgba(240,138,62,0.22)" strokeWidth={14} strokeLinecap="round" />
               <Path d="M15 85 A60 60 0 0 1 135 85" fill="none" stroke={C.orange} strokeWidth={14} strokeLinecap="round" strokeDasharray={`${Math.min(1, kmh / 40) * arc} 400`} />
             </Svg>
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 2, alignItems: 'center' }}>
@@ -258,22 +261,27 @@ export default function Live() {
           {tile('Calories', fmt(kcal))}
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Remove a lap" onPress={() => addLap(-1)} style={[styles.lapMinus]}>
-            <T w="heavy" style={{ fontSize: 22, color: C.skyInk }}>
-              −1
-            </T>
+          <Pressable accessibilityRole="button" accessibilityLabel="Remove a lap" onPress={() => addLap(-1)}>
+            <Glass radius={26} interactive style={styles.lapMinus}>
+              <T w="heavy" style={{ fontSize: 22, color: C.skyInk }}>
+                −1
+              </T>
+            </Glass>
           </Pressable>
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel="Add a lap"
             onPress={() => {
               addLap(1);
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
             }}
-            style={({ pressed }) => [styles.lapBtn, pressed && { transform: [{ scale: 0.98 }] }]}>
-            <PlusIcon size={24} />
-            <T w="heavy" style={{ color: '#fff', fontSize: 22 }}>
-              1 lap
-            </T>
+            style={({ pressed }) => [{ flex: 1 }, pressed && { transform: [{ scale: 0.98 }] }]}>
+            <Glass tone="sky" radius={26} interactive style={styles.lapBtn}>
+              <PlusIcon size={24} />
+              <T w="heavy" style={{ color: '#fff', fontSize: 22 }}>
+                1 lap
+              </T>
+            </Glass>
           </Pressable>
         </View>
       </View>
@@ -293,87 +301,100 @@ export default function Live() {
               ? 'Recording your route, also with the screen off. Stop moving for a few seconds and you’ll rest.'
               : 'Counting your steps.';
 
+  const sheetTop = stageH - 34;
   return (
-    <View style={{ flex: 1, backgroundColor: th.bg }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 24, paddingHorizontal: 12, gap: 14 }}>
-        <View>
-          <SportScene sport={sport} height={stageH} resting={resting} fast={live.fast} />
-          <View style={styles.stageTop}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Back, the workout keeps going" onPress={() => router.back()} style={styles.round}>
-              <ChevronDownIcon color={C.ink} />
-            </Pressable>
-            <View style={[styles.chip, { backgroundColor: resting ? C.ink : th.accent }]}>
-              <View style={[styles.chipDot, { backgroundColor: resting ? '#8EC5FF' : C.lime }]} />
-              <T w="heavy" style={{ color: '#fff', fontSize: 13 }}>
-                {stateLabel}
-              </T>
-            </View>
-          </View>
-          {coach ? <View style={styles.coachWrap}>{coach}</View> : null}
-        </View>
+    <GlassScreen
+      bg={th.bg}
+      backdrop={
+        <>
+          {sport === 'swim' ? <View style={[StyleSheet.absoluteFill, { backgroundColor: '#3FA6DD' }]} /> : sport === 'run' ? null : <BlurredPark shift={0.2} />}
+          <SportScene sport={sport} height={stageH} resting={resting} fast={live.fast} radius={0} night={sport === 'run'} />
+        </>
+      }>
+      <View style={[styles.stageTop, { top: insets.top + 10 }]}>
+        <GlassButton label="Back, the workout keeps going" tone={sport === 'run' ? 'dark' : 'light'} onPress={() => router.back()}>
+          <ChevronDownIcon color={sport === 'run' ? '#fff' : C.ink} />
+        </GlassButton>
+        <Glass tone={sport === 'run' ? 'dark' : 'light'} radius={99} style={styles.chip}>
+          <View style={[styles.chipDot, { backgroundColor: resting ? '#8EC5FF' : sport === 'run' ? C.lime : sport === 'swim' ? '#1D8FCB' : '#7FB51E' }]} />
+          <T w="heavy" style={{ color: th.fg, fontSize: 14 }}>
+            {stateLabel}
+          </T>
+        </Glass>
+      </View>
+      <View style={[styles.stageRow, { top: insets.top + 68 }]} pointerEvents="box-none">
+        <View style={{ flex: 1, alignItems: 'flex-start' }}>{coach}</View>
+        {meta.gps ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={bigMap ? 'Close the route map' : 'Open the route map'} onPress={() => setBigMap((v) => !v)}>
+            <Glass tone={sport === 'run' ? 'dark' : 'light'} radius={24} interactive style={{ padding: 5 }}>
+              <RouteMap route={live.route} height={60} width={60} color={meta.color} radius={18} label="" />
+            </Glass>
+          </Pressable>
+        ) : null}
+      </View>
+      {bigMap && meta.gps ? (
+        <Glass tone={sport === 'run' ? 'dark' : 'light'} radius={28} style={[styles.bigMap, { top: insets.top + 148, height: Math.max(160, sheetTop - insets.top - 164) }]}>
+          <RouteMap route={live.route} height={Math.max(150, sheetTop - insets.top - 174)} color={meta.color} radius={24} label={live.gps === 'on' ? 'Waiting for GPS… move outside for the best signal.' : 'No route: location is off for this workout.'} />
+        </Glass>
+      ) : null}
 
-        <View style={{ paddingHorizontal: 8, gap: 12 }}>
+      <Glass tone={th.sheet} radius={36} style={[styles.sheet, { top: sheetTop }]}>
+        <ScrollView contentContainerStyle={{ paddingTop: 20, paddingBottom: insets.bottom + 20, paddingHorizontal: 20, gap: 14 }} showsVerticalScrollIndicator={false}>
           {main}
           {chalHere && !c.intervals ? (
-            <View style={[styles.panel, { backgroundColor: th.tile }]}>
+            <View style={[styles.panel, { backgroundColor: th.tile, borderColor: th.rim }]}>
               <T w="heavy" style={{ fontSize: 13, color: th.fg }}>
-                Challenge · {c.title}
+                Challenge: {c.title}
               </T>
-              <Bar
-                pct={
-                  (((sport === 'swim' ? live.laps : c.unit === 'km' ? live.meters / 1000 : live.secs / 60) /
-                    c.max) *
-                    100)
-                }
-                color={C.lime}
-                track={sport === 'run' ? '#4A4A66' : C.line}
-              />
+              <Bar pct={((sport === 'swim' ? live.laps : c.unit === 'km' ? live.meters / 1000 : live.secs / 60) / c.max) * 100} color={sport === 'run' ? C.lime : C.purple} track={sport === 'run' ? 'rgba(255,255,255,0.15)' : 'rgba(23,23,43,0.08)'} />
             </View>
           ) : null}
-          {meta.gps ? (
-            <RouteMap route={live.route} height={110} color={meta.color} radius={20} label={live.gps === 'on' ? 'Waiting for GPS… move outside for the best signal.' : 'No route: location is off for this workout.'} />
-          ) : null}
-        </View>
-
-        <View style={styles.ctrls}>
-          {demo ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Speed up the simulation" accessibilityState={{ selected: live.fast }} onPress={toggleFast} style={[styles.side, { backgroundColor: live.fast ? C.lime : th.tile }]}>
-              <FastIcon color={live.fast || th.fg !== '#fff' ? C.ink : '#fff'} />
-            </Pressable>
-          ) : (
-            <View style={{ width: 56 }} />
-          )}
-          <Pressable accessibilityRole="button" accessibilityLabel={live.paused ? 'Resume' : 'Pause'} onPress={togglePause} style={[styles.main, { backgroundColor: th.accent, borderColor: sport === 'run' ? '#3A3460' : th.accent + '33' }]}>
-            {live.paused ? <PlayIcon size={30} color="#fff" /> : <PauseIcon color="#fff" />}
-          </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Finish the workout" onPress={onFinish} style={[styles.side, { backgroundColor: sport === 'run' ? C.lime : C.ink }]}>
-            <StopIcon color={sport === 'run' ? C.ink : C.lime} />
-          </Pressable>
-        </View>
-        <T w="semi" style={{ color: th.sub, fontSize: 12, textAlign: 'center', lineHeight: 17, paddingHorizontal: 12 }}>
-          {note}
-        </T>
-      </ScrollView>
-    </View>
+          <View style={styles.ctrls}>
+            {demo ? (
+              <GlassButton label="Speed up the simulation" size={58} tone={live.fast ? 'lime' : sport === 'run' ? 'dark' : 'light'} onPress={toggleFast}>
+                <FastIcon color={live.fast || sport !== 'run' ? C.ink : '#fff'} />
+              </GlassButton>
+            ) : (
+              <View style={{ width: 58 }} />
+            )}
+            <GlassButton label={live.paused ? 'Resume' : 'Pause'} size={84} tone={th.main} onPress={togglePause}>
+              {live.paused ? <PlayIcon size={30} color={th.mainFg} /> : <PauseIcon color={th.mainFg} />}
+            </GlassButton>
+            {sport === 'run' ? (
+              <GlassButton label="Finish the workout" size={58} tone="dark" onPress={onFinish}>
+                <StopIcon color={C.lime} />
+              </GlassButton>
+            ) : (
+              <Pressable accessibilityRole="button" accessibilityLabel="Finish the workout" onPress={onFinish} style={({ pressed }) => [styles.stop, pressed && { transform: [{ scale: 0.94 }] }]}>
+                <StopIcon color={C.lime} />
+              </Pressable>
+            )}
+          </View>
+          <T w="semi" style={{ color: th.sub, fontSize: 12, textAlign: 'center', lineHeight: 17, paddingHorizontal: 8 }}>
+            {note}
+          </T>
+        </ScrollView>
+      </Glass>
+    </GlassScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  stageTop: { position: 'absolute', left: 14, right: 14, top: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  round: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 99, paddingHorizontal: 13, paddingVertical: 8 },
-  chipDot: { width: 8, height: 8, borderRadius: 4 },
-  coachWrap: { position: 'absolute', left: 14, bottom: 14 },
-  coach: { borderRadius: 16, paddingHorizontal: 11, paddingVertical: 8 },
+  stageTop: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  stageRow: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
+  chipDot: { width: 9, height: 9, borderRadius: 5 },
+  coach: { paddingHorizontal: 14, paddingVertical: 10 },
+  bigMap: { position: 'absolute', left: 16, right: 16, padding: 5 },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
   bigRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  big: { fontSize: 54, lineHeight: 58, letterSpacing: -1 },
-  row3: { flexDirection: 'row', gap: 10 },
-  tile: { flex: 1, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 10 },
-  panel: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12 },
+  big: { fontSize: 52, lineHeight: 56, letterSpacing: -1.5 },
+  row3: { flexDirection: 'row', gap: 8 },
+  tile: { flex: 1, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1 },
+  panel: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1 },
   between: { flexDirection: 'row', justifyContent: 'space-between' },
-  lapBtn: { flex: 1, height: 72, borderRadius: 24, backgroundColor: C.sky, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  lapMinus: { width: 72, height: 72, borderRadius: 24, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  ctrls: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 22, marginTop: 4 },
-  side: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
-  main: { width: 84, height: 84, borderRadius: 42, borderWidth: 6, alignItems: 'center', justifyContent: 'center' },
+  lapBtn: { height: 76, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  lapMinus: { width: 76, height: 76, alignItems: 'center', justifyContent: 'center' },
+  ctrls: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 24, marginTop: 2 },
+  stop: { width: 58, height: 58, borderRadius: 29, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center', shadowColor: C.ink, shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },
 });

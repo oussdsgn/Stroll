@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BlurredPark, Glass, GlassScreen } from '@/components/glass';
 import { Confetti } from '@/components/confetti';
 import { BackIcon } from '@/components/icons';
 import { RouteMap } from '@/components/route-map';
@@ -62,7 +63,7 @@ export default function Summary() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.page }}>
+    <GlassScreen backdrop={<BlurredPark shift={0.4} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         {x.route.length > 1 ? (
           <RouteMap route={x.route} height={340 + insets.top} color={meta.color} radius={0} />
@@ -77,7 +78,7 @@ export default function Summary() {
           </RoundButton>
         </View>
 
-        <View style={styles.sheet}>
+        <Glass tone="sheet" radius={34} style={styles.sheet}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={{ flex: 1 }}>
               <T style={{ fontSize: 13, color: C.muted }}>
@@ -94,7 +95,7 @@ export default function Summary() {
 
           <View style={styles.grid}>
             {stats(x).map(([label, value, unit], i) => (
-              <Animated.View key={label} entering={FadeInDown.delay(100 + i * 80)} style={[styles.stat, label === 'Avg heart rate' && { backgroundColor: C.pinkSoft }]}>
+              <Animated.View key={label} entering={FadeInDown.delay(100 + i * 80)} style={[styles.stat, label === 'Avg heart rate' && { backgroundColor: 'rgba(253,231,238,0.8)' }]}>
                 <T style={{ fontSize: 12, color: label === 'Avg heart rate' ? C.pinkInk : C.muted }}>{label}</T>
                 <T w="heavy" style={{ fontSize: 24 }}>
                   {value}
@@ -121,17 +122,17 @@ export default function Summary() {
           ) : null}
 
           <BigButton label={r ? 'Collect rewards' : 'Done'} variant="dark" onPress={close} style={{ marginTop: 8 }} />
-        </View>
+        </Glass>
       </ScrollView>
       {celebrate ? <Confetti /> : null}
-    </View>
+    </GlassScreen>
   );
 }
 
 const styles = StyleSheet.create({
   back: { position: 'absolute', left: 18 },
-  sheet: { marginTop: -28, backgroundColor: C.page, borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: 20, paddingTop: 20, gap: 14 },
-  avatar: { width: 74, height: 74, borderRadius: 24, backgroundColor: C.purple, overflow: 'hidden' },
+  sheet: { marginTop: -30, minHeight: 520, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24, gap: 14 },
+  avatar: { width: 74, height: 74, borderRadius: 24, backgroundColor: C.purple, overflow: 'hidden', borderWidth: 3, borderColor: 'rgba(255,255,255,0.9)' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  stat: { width: '48.4%', backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12 },
+  stat: { width: '48.4%', backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12 },
 });

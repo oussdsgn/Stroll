@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeartIcon, UserIcon } from '@/components/icons';
 import { IconTile, Pill, SectionHead, T, Toggle } from '@/components/ui';
+import { BlurredPark, GlassScreen } from '@/components/glass';
 import { C, F, TAB_SPACE } from '@/constants/theme';
 import { blankState, fmt, level, levelTitle, totalSteps, type StrollState } from '@/lib/game';
 import { healthStatus, openHealthSettings, requestHealthSteps, type HealthStatus } from '@/lib/health';
@@ -47,7 +48,8 @@ export default function Profile() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.page }} contentContainerStyle={{ paddingBottom: TAB_SPACE + insets.bottom + 8 }} keyboardShouldPersistTaps="handled">
+    <GlassScreen backdrop={<BlurredPark shift={0.5} />}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: TAB_SPACE + insets.bottom + 8 }} keyboardShouldPersistTaps="handled">
       <View style={[styles.top, { paddingTop: insets.top + 24 }]}>
         <View style={styles.avatar}>
           <Image source={require('@/assets/images/stroll/cheer.jpg')} style={{ width: 220, height: 220, marginLeft: -70, marginTop: -20 }} />
@@ -72,7 +74,7 @@ export default function Profile() {
         <SectionHead title="Account" />
         <View style={styles.card}>
           <View style={[styles.line, Platform.OS === 'android' && styles.lineBorder]}>
-            <IconTile bg={C.page} size={36} radius={12}>
+            <IconTile bg="rgba(255,255,255,0.7)" size={36} radius={12}>
               <UserIcon size={18} color={C.ink} />
             </IconTile>
             <View style={{ flex: 1 }}>
@@ -165,6 +167,7 @@ export default function Profile() {
         </View>
       </View>
     </ScrollView>
+    </GlassScreen>
   );
 }
 
@@ -205,12 +208,12 @@ function Stepper({ label, value, onDown, onUp, last }: { label: string; value: s
 const styles = StyleSheet.create({
   top: { backgroundColor: C.purple, borderBottomLeftRadius: 34, borderBottomRightRadius: 34, paddingHorizontal: 20, paddingBottom: 64, flexDirection: 'row', alignItems: 'center', gap: 14 },
   avatar: { width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: '#fff', backgroundColor: C.lime, overflow: 'hidden' },
-  stats: { flexDirection: 'row', backgroundColor: '#fff', borderRadius: 22, paddingVertical: 14, paddingHorizontal: 6, shadowColor: C.ink, shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 3 },
-  card: { backgroundColor: '#fff', borderRadius: 22, paddingHorizontal: 14 },
+  stats: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.72)', borderWidth: 1, borderColor: '#fff', borderRadius: 26, paddingVertical: 14, paddingHorizontal: 6, shadowColor: '#2B226E', shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
+  card: { backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 26, paddingHorizontal: 14 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   lineBorder: { borderBottomWidth: 1.5, borderColor: C.line },
   label: { fontSize: 14 },
-  input: { width: 150, height: 40, borderRadius: 12, backgroundColor: C.page, paddingHorizontal: 12, fontFamily: F.bold, textAlign: 'right', color: C.ink, marginLeft: 'auto' },
-  chip: { backgroundColor: C.page, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 6 },
-  step: { width: 36, height: 36, borderRadius: 12, backgroundColor: C.lavender, alignItems: 'center', justifyContent: 'center' },
+  input: { width: 150, height: 40, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.7)', paddingHorizontal: 12, fontFamily: F.bold, textAlign: 'right', color: C.ink, marginLeft: 'auto' },
+  chip: { backgroundColor: 'rgba(255,255,255,0.5)', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 6 },
+  step: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(238,235,255,0.85)', alignItems: 'center', justifyContent: 'center' },
 });

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BlurredPark, GlassScreen } from '@/components/glass';
 import { CloseIcon } from '@/components/icons';
 import { BigButton, RoundButton, T } from '@/components/ui';
 import { C, F } from '@/constants/theme';
@@ -53,7 +54,8 @@ export default function PlanScreen() {
   );
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.page }} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 24, gap: 16 }} keyboardShouldPersistTaps="handled">
+    <GlassScreen backdrop={<BlurredPark shift={0.85} />}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 24, gap: 16 }} keyboardShouldPersistTaps="handled">
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <T w="heavy" style={{ fontSize: 24 }}>
           Plan a workout
@@ -84,11 +86,12 @@ export default function PlanScreen() {
       </T>
       <BigButton label={saving ? 'Saving…' : 'Save plan'} variant="dark" onPress={save} style={past ? { opacity: 0.4 } : undefined} />
     </ScrollView>
+    </GlassScreen>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { backgroundColor: '#fff', borderRadius: 99, paddingHorizontal: 13, paddingVertical: 9 },
-  input: { height: 50, borderRadius: 16, backgroundColor: '#fff', paddingHorizontal: 16, fontFamily: F.bold, fontSize: 15, color: C.ink },
+  chip: { backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 99, paddingHorizontal: 13, paddingVertical: 9 },
+  input: { height: 50, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', paddingHorizontal: 16, fontFamily: F.bold, fontSize: 15, color: C.ink },
 });

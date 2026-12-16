@@ -37,7 +37,7 @@ const TIMING: Record<Sport, { step: number; scroll: number; bob: number }> = {
  * The live-workout stage. While moving, the athlete animates for the sport and the scenery
  * scrolls; when resting, the scenery stops and walkers/runners sit on their rock and breathe.
  */
-export function SportScene({ sport, height, resting, fast = false }: { sport: Sport; height: number; resting: boolean; fast?: boolean }) {
+export function SportScene({ sport, height, resting, fast = false, radius = 32, night = false }: { sport: Sport; height: number; resting: boolean; fast?: boolean; radius?: number; night?: boolean }) {
   const tileW = height * PARK_RATIO;
   const t = TIMING[sport];
   const step = fast ? t.step * 0.75 : t.step;
@@ -121,7 +121,7 @@ export function SportScene({ sport, height, resting, fast = false }: { sport: Sp
   const zS2 = useAnimatedStyle(() => zFade(z2.get()));
 
   return (
-    <View style={[st.stage, { height }, sport === 'swim' && { backgroundColor: '#7FCDF0' }]}>
+    <View style={[st.stage, { height, borderRadius: radius }, sport === 'swim' && { backgroundColor: '#7FCDF0' }]}>
       {sport === 'swim' ? (
         <Animated.View style={[st.lanes, scrollStyle]}>
           {[0.24, 0.5, 0.76].map((y) => (
@@ -139,6 +139,12 @@ export function SportScene({ sport, height, resting, fast = false }: { sport: Sp
         </Animated.View>
       )}
 
+      {night ? (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(36,26,104,0.5)' }]} />
+          <View style={[st.moon, { top: height * 0.2, width: height * 0.09, height: height * 0.09, borderRadius: height * 0.045 }]} />
+        </View>
+      ) : null}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, moverStyle]}>
         {sport === 'walk' ? (
           <View style={[st.center, { bottom: height * GROUND, width: walkerW, height: walkerH, marginLeft: -walkerW / 2 }]}>
@@ -195,7 +201,8 @@ export function SportScene({ sport, height, resting, fast = false }: { sport: Sp
 }
 
 const st = StyleSheet.create({
-  stage: { borderRadius: 32, overflow: 'hidden', backgroundColor: '#DCD6FF' },
+  stage: { overflow: 'hidden', backgroundColor: '#DCD6FF' },
+  moon: { position: 'absolute', right: '14%', backgroundColor: '#FFF6D8', shadowColor: '#FFF0C8', shadowOpacity: 0.8, shadowRadius: 24, shadowOffset: { width: 0, height: 0 } },
   park: { position: 'absolute', left: 0, top: 0, flexDirection: 'row' },
   lanes: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 2400 },
   lane: { position: 'absolute', left: 0, height: 6, flexDirection: 'row', gap: 6 },

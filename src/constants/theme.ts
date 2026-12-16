@@ -1,4 +1,4 @@
-/** Stroll v2 design tokens (purple + lime), from the validated v2 mockups. One light theme. */
+/** Stroll design tokens: purple + lime on liquid glass, from the validated v3 mockups. One light theme. */
 export const C = {
   purple: '#7B6CF6',
   purpleDeep: '#5B4BD6',
@@ -11,7 +11,7 @@ export const C = {
   limeInk: '#3F5E0A',
   ink: '#17172B',
   ink2: '#26263F',
-  muted: '#6B6B80',
+  muted: '#4A4A63', // readable on glass
   mutedOnDark: '#B9B9CC',
   page: '#F5F5F9',
   card: '#FFFFFF',

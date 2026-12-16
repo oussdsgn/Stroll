@@ -2,9 +2,10 @@ import { useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { C, F, shadow } from '@/constants/theme';
+import { C, F } from '@/constants/theme';
 import type { Sport } from '@/lib/game';
 
+import { Glass, GlassButton, type Tone } from './glass';
 import { BikeIcon, RunIcon, SwimIcon, WalkIcon } from './icons';
 
 /** Text in Plus Jakarta Sans. `w` picks the weight. */
@@ -12,8 +13,13 @@ export function T({ w = 'bold', style, ...rest }: TextProps & { w?: keyof typeof
   return <Text {...rest} style={[{ fontFamily: F[w], color: C.ink }, style]} />;
 }
 
-export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[s.card, style]}>{children}</View>;
+/** A glass card. */
+export function Card({ children, style, tone = 'light' }: { children: ReactNode; style?: StyleProp<ViewStyle>; tone?: Tone }) {
+  return (
+    <Glass tone={tone} radius={26} style={[s.card, style]}>
+      {children}
+    </Glass>
+  );
 }
 
 /** Progress bar that eases to its value. */
@@ -57,7 +63,13 @@ export function IconTile({ bg, children, size = 40, radius = 14 }: { bg: string;
 }
 
 /** Round icon button (back, close, settings…). */
-export function RoundButton({ label, onPress, children, bg = '#fff', size = 44 }: { label: string; onPress: () => void; children: ReactNode; bg?: string; size?: number }) {
+export function RoundButton({ label, onPress, children, bg, size = 44 }: { label: string; onPress: () => void; children: ReactNode; bg?: string; size?: number }) {
+  if (!bg)
+    return (
+      <GlassButton label={label} onPress={onPress} size={size}>
+        {children}
+      </GlassButton>
+    );
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.7 }]}>
       {children}
@@ -106,14 +118,14 @@ export function SportIcon({ sport, size = 20, color = '#fff' }: { sport: Sport; 
 
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
-    <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value }} onPress={() => onChange(!value)} hitSlop={8} style={[s.toggle, { backgroundColor: value ? C.purple : C.line2 }]}>
+    <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value }} onPress={() => onChange(!value)} hitSlop={8} style={[s.toggle, { backgroundColor: value ? C.purple : 'rgba(23,23,43,0.16)' }]}>
       <View style={[s.knob, { alignSelf: value ? 'flex-end' : 'flex-start' }]} />
     </Pressable>
   );
 }
 
 export const s = StyleSheet.create({
-  card: { backgroundColor: C.card, borderRadius: 22, paddingHorizontal: 14, paddingVertical: 12, ...shadow },
+  card: { paddingHorizontal: 14, paddingVertical: 12 },
   small: { fontSize: 12, color: C.muted, fontFamily: F.bold },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   btn: { height: 56, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },

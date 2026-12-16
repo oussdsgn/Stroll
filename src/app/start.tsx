@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BoltIcon, CloseIcon } from '@/components/icons';
 import { IconTile, RoundButton, T, s } from '@/components/ui';
+import { Glass } from '@/components/glass';
 import { C } from '@/constants/theme';
 import { challengeFor, SPORTS, type Sport } from '@/lib/game';
 import { useStroll } from '@/lib/store';
@@ -44,9 +45,9 @@ export default function Start() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: 'rgba(23,23,43,.55)' }}>
+    <View style={{ flex: 1, backgroundColor: 'rgba(30,24,80,.45)' }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Close" style={{ flex: 1 }} onPress={() => router.back()} />
-      <View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
+      <Glass tone="sheet" radius={38} style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
         <View style={styles.handle} />
         <View style={[s.row, { justifyContent: 'space-between' }]}>
           <T w="heavy" style={{ fontSize: 24 }}>
@@ -59,7 +60,7 @@ export default function Start() {
         <View style={styles.grid}>
           {card(
             'walk',
-            C.lime,
+            'rgba(214,246,140,0.96)',
             C.ink,
             C.limeInk,
             <View style={{ position: 'absolute', right: 8, bottom: 0, width: 74, height: 134 }}>
@@ -68,9 +69,9 @@ export default function Start() {
               <Image source={require('@/assets/images/stroll/walker-body.webp')} style={StyleSheet.absoluteFill} />
             </View>,
           )}
-          {card('run', C.purple, '#fff', C.lavender, <Image source={require('@/assets/images/stroll/runner.webp')} contentFit="contain" style={{ position: 'absolute', right: 4, bottom: 4, width: 96, height: 124 }} />)}
-          {card('cycle', C.orangeSoft, C.ink, C.orangeInk, <Image source={require('@/assets/images/stroll/cyclist.webp')} contentFit="contain" style={{ position: 'absolute', right: -4, bottom: 4, width: 120, height: 118 }} />)}
-          {card('swim', C.skySoft, C.ink, C.skyInk, <Image source={require('@/assets/images/stroll/swimmer.webp')} contentFit="contain" style={{ position: 'absolute', right: -10, bottom: 14, width: 160, height: 80 }} />)}
+          {card('run', 'rgba(222,216,255,0.96)', C.ink, C.purpleInk, <Image source={require('@/assets/images/stroll/runner.webp')} contentFit="contain" style={{ position: 'absolute', right: 4, bottom: 4, width: 96, height: 124 }} />)}
+          {card('cycle', 'rgba(255,226,204,0.96)', C.ink, C.orangeInk, <Image source={require('@/assets/images/stroll/cyclist.webp')} contentFit="contain" style={{ position: 'absolute', right: -4, bottom: 4, width: 120, height: 118 }} />)}
+          {card('swim', 'rgba(208,237,251,0.96)', C.ink, C.skyInk, <Image source={require('@/assets/images/stroll/swimmer.webp')} contentFit="contain" style={{ position: 'absolute', right: -10, bottom: 14, width: 160, height: 80 }} />)}
         </View>
         {c.sport !== 'any' ? (
           <Pressable accessibilityRole="button" onPress={() => go(c.sport as Sport)} style={styles.chal}>
@@ -92,16 +93,16 @@ export default function Start() {
             </View>
           </Pressable>
         ) : null}
-      </View>
+      </Glass>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  sheet: { backgroundColor: C.page, borderTopLeftRadius: 34, borderTopRightRadius: 34, paddingHorizontal: 20, paddingTop: 12, gap: 14 },
-  handle: { width: 44, height: 5, borderRadius: 99, backgroundColor: '#D3D3DE', alignSelf: 'center', marginBottom: 2 },
+  sheet: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingHorizontal: 20, paddingTop: 12, gap: 14 },
+  handle: { width: 44, height: 5, borderRadius: 99, backgroundColor: 'rgba(23,23,43,0.18)', alignSelf: 'center', marginBottom: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  card: { width: '47.8%', height: 184, borderRadius: 26, padding: 14, overflow: 'hidden' },
-  chal: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 22, padding: 12 },
+  card: { width: '47.8%', height: 184, borderRadius: 28, padding: 14, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' },
+  chal: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 24, padding: 12 },
   go: { backgroundColor: C.ink, borderRadius: 99, paddingHorizontal: 14, paddingVertical: 8 },
 });

@@ -1,248 +1,252 @@
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Sticks, Wave } from '@/components/charts';
 import { CountUp } from '@/components/count-up';
-import { BellIcon, BoltIcon, ExpandIcon, FlameIcon, HeartIcon, StepsIcon } from '@/components/icons';
+import { BlurredPark, Glass, GlassButton, GlassScreen } from '@/components/glass';
+import { ArrowIcon, BellIcon, BoltIcon, FlameIcon } from '@/components/icons';
 import { RouteMap } from '@/components/route-map';
-import { Bar, Card, SectionHead, SportIcon, T, s } from '@/components/ui';
+import { Bar, Card, SportIcon, T, s } from '@/components/ui';
 import { C, TAB_SPACE } from '@/constants/theme';
-import { challengeFor, challengeProgress, fmt, kcalOn, lastDays, mmss, sessionLine, sessionTitle, SPORTS, stepsOn, streak, todayKey } from '@/lib/game';
-import { readHeartRate, type HrSample } from '@/lib/health';
+import { challengeFor, challengeProgress, fmt, kcalOn, kmOn, mmss, sessionLine, sessionTitle, SPORTS, stepsOn, streak, todayKey } from '@/lib/game';
+import { readHeartRate } from '@/lib/health';
 import { useStroll } from '@/lib/store';
 import { useNow } from '@/lib/use-now';
 
 const ART = {
+  park: require('@/assets/images/stroll/park-loop.jpg'),
+  body: require('@/assets/images/stroll/walker-body.webp'),
+  legBack: require('@/assets/images/stroll/walker-leg-back.webp'),
+  legFront: require('@/assets/images/stroll/walker-leg-front.webp'),
   avatar: require('@/assets/images/stroll/cheer.jpg'),
   run: require('@/assets/images/stroll/runner.webp'),
   cycle: require('@/assets/images/stroll/cyclist.webp'),
   swim: require('@/assets/images/stroll/swimmer.webp'),
   walk: require('@/assets/images/stroll/walker-rest.webp'),
 };
+const WALK_RATIO = 407 / 225;
+
+/** The park with the walker standing on the path: Home's backdrop, which the glass refracts. */
+function HomeScene({ sceneH, winW }: { sceneH: number; winW: number }) {
+  const walkerH = sceneH * 0.5;
+  const walkerW = walkerH / WALK_RATIO;
+  return (
+    <>
+      <BlurredPark shift={0.25} />
+      <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: sceneH, overflow: 'hidden' }}>
+        <Image source={ART.park} style={{ position: 'absolute', left: -sceneH * 1.23, top: 0, width: sceneH * 4, height: sceneH }} />
+        <View style={{ position: 'absolute', left: winW * 0.58, top: sceneH * 0.885 - walkerH, width: walkerW, height: walkerH }}>
+          <View style={styles.shadow} />
+          <Image source={ART.legBack} style={[StyleSheet.absoluteFill, { transformOrigin: '43.3% 68.3%', transform: [{ rotate: '5deg' }] }]} contentFit="contain" />
+          <Image source={ART.legFront} style={[StyleSheet.absoluteFill, { transformOrigin: '60% 68.3%', transform: [{ rotate: '-4deg' }] }]} contentFit="contain" />
+          <Image source={ART.body} style={StyleSheet.absoluteFill} contentFit="contain" />
+        </View>
+      </View>
+    </>
+  );
+}
 
 export default function Home() {
   const insets = useSafeAreaInsets();
+  const { width: winW, height: winH } = useWindowDimensions();
   const { state, live } = useStroll();
   const now = useNow();
   const t = todayKey();
   const h = new Date().getHours();
-  const days = lastDays(7);
   const c = challengeFor(t);
   const cv = challengeProgress(state, null, t);
   const cpct = Math.min(100, (cv / c.max) * 100);
   const last = state.sessions[0];
+  const steps = stepsOn(state, t);
+  const sceneH = Math.round(Math.max(440, winH * 0.6));
 
-  const [hr, setHr] = useState<HrSample[]>([]);
+  const [bpm, setBpm] = useState<number | null>(null);
   useFocusEffect(
     useCallback(() => {
       let on = true;
       const midnight = new Date();
       midnight.setHours(0, 0, 0, 0);
-      readHeartRate(midnight.getTime()).then((x) => on && setHr(x));
+      readHeartRate(midnight.getTime()).then((x) => on && setBpm(x.length ? x[x.length - 1].bpm : null));
       return () => {
         on = false;
       };
     }, []),
   );
-  const hrVals = hr.filter((_, i) => i % Math.max(1, Math.floor(hr.length / 24)) === 0).map((x) => x.bpm);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.page }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: TAB_SPACE + insets.bottom + 8, gap: 16 }}>
-      <View style={[styles.pad, styles.head]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Your profile" onPress={() => router.navigate('/profile')} style={[s.row, { gap: 10 }]}>
-          <View style={styles.avatar}>
-            <Image source={ART.avatar} style={{ width: 140, height: 140, marginLeft: -47, marginTop: -12 }} />
+    <GlassScreen bg="#C9E38D" backdrop={<HomeScene sceneH={sceneH} winW={winW} />}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: TAB_SPACE + insets.bottom + 8, paddingHorizontal: 16, gap: 12 }} showsVerticalScrollIndicator={false}>
+        <View style={{ minHeight: sceneH - 30 - insets.top - 14, gap: 14 }}>
+          <View style={styles.head}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Your profile" onPress={() => router.navigate('/profile')}>
+              <Glass radius={99} interactive style={[s.row, { gap: 10, padding: 5, paddingRight: 16 }]}>
+                <View style={styles.avatar}>
+                  <Image source={ART.avatar} style={{ width: 122, height: 122, marginLeft: -41, marginTop: -10 }} />
+                </View>
+                <View>
+                  <T style={{ fontSize: 11, color: C.muted }}>{h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}</T>
+                  <T w="heavy" style={{ fontSize: 16 }} numberOfLines={1}>
+                    {state.name || 'Athlete'}
+                  </T>
+                </View>
+              </Glass>
+            </Pressable>
+            <View style={[s.row, { gap: 8 }]}>
+              <Glass radius={99} style={styles.streak}>
+                <FlameIcon size={16} color={C.orange} />
+                <T w="heavy" accessibilityLabel={`${streak(state)} day streak`}>
+                  {streak(state)}
+                </T>
+              </Glass>
+              <GlassButton label="Planned workouts" size={44} onPress={() => router.push({ pathname: '/workout', params: { sport: 'walk' } })}>
+                <BellIcon size={20} color={C.ink} />
+                {state.plans.some((p) => p.at > now) ? <View style={styles.dot} /> : null}
+              </GlassButton>
+            </View>
           </View>
-          <View>
-            <T style={{ fontSize: 12, color: C.muted }}>{h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}</T>
-            <T w="heavy" style={{ fontSize: 17 }}>
-              {state.name || 'Athlete'}
-            </T>
-          </View>
-        </Pressable>
-        <View style={[s.row, { gap: 8 }]}>
-          <View style={styles.streak}>
-            <FlameIcon size={15} color={C.orange} />
-            <T w="heavy" style={{ color: C.orangeInk }}>
-              {streak(state)}
-            </T>
-          </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Planned workouts" onPress={() => router.push({ pathname: '/workout', params: { sport: 'walk' } })} style={styles.iconBtn}>
-            <BellIcon size={20} color={C.ink} />
-            {state.plans.some((p) => p.at > now) ? <View style={styles.dot} /> : null}
+
+          {live ? (
+            <Pressable accessibilityRole="button" onPress={() => router.push('/live')}>
+              <Glass tone="dark" radius={22} interactive style={styles.liveBanner}>
+                <View style={styles.liveDot} />
+                <T w="heavy" style={{ color: '#fff', flex: 1 }}>
+                  {SPORTS[live.sport].verb} · {mmss(live.secs)}
+                </T>
+                <T w="heavy" style={{ color: C.lime }}>
+                  Back to it
+                </T>
+              </Glass>
+            </Pressable>
+          ) : null}
+
+          <Pressable accessibilityRole="button" accessibilityLabel="Today's activity" onPress={() => router.navigate('/activity')} style={{ alignSelf: 'flex-start' }}>
+            <Glass radius={30} interactive style={styles.today}>
+              <T style={{ fontSize: 13, color: C.muted }}>Today</T>
+              <CountUp value={steps} format={fmt} style={styles.todayBig} />
+              <T style={{ fontSize: 12, color: C.muted }}>of {fmt(state.goal)} steps</T>
+              <Bar pct={(steps / state.goal) * 100} height={10} track="rgba(23,23,43,0.1)" style={{ marginTop: 10 }} />
+              <View style={styles.mini}>
+                <Mini v={kmOn(state, t).toFixed(1)} l="km" />
+                <Mini v={fmt(kcalOn(state, t))} l="kcal" />
+                <Mini v={bpm ? String(bpm) : '–'} l="bpm" />
+              </View>
+            </Glass>
           </Pressable>
         </View>
-      </View>
 
-      {live ? (
-        <Pressable accessibilityRole="button" onPress={() => router.push('/live')} style={[styles.pad]}>
-          <View style={styles.liveBanner}>
-            <View style={styles.liveDot} />
-            <T w="heavy" style={{ color: '#fff', flex: 1 }}>
-              {SPORTS[live.sport].verb} · {mmss(live.secs)}
+        <Pressable accessibilityRole="button" onPress={() => router.push('/challenge')}>
+          <Glass tone="purple" radius={30} interactive style={{ padding: 16 }}>
+            <View style={[s.row, { gap: 8 }]}>
+              <View style={styles.boltWrap}>
+                <BoltIcon size={16} />
+              </View>
+              <T w="heavy" style={{ color: '#fff', fontSize: 15, flex: 1 }}>
+                Daily challenge
+              </T>
+              <Glass tone="lime" radius={99} style={{ paddingHorizontal: 10, paddingVertical: 4 }}>
+                <T w="heavy" style={{ fontSize: 11 }}>
+                  {cpct >= 100 ? 'Done' : `+${c.xp} XP`}
+                </T>
+              </Glass>
+            </View>
+            <T w="heavy" style={{ color: '#fff', fontSize: 17, marginTop: 10 }}>
+              {c.title}
             </T>
-            <T w="heavy" style={{ color: C.lime }}>
-              Back to it ›
+            <T w="semi" style={{ color: '#F1EEFF', fontSize: 13, lineHeight: 19, marginTop: 2 }}>
+              {c.desc}
             </T>
-          </View>
+            <View style={[s.row, { justifyContent: 'space-between', marginTop: 12 }]}>
+              {c.intervals ? (
+                <View style={[s.row, { gap: 6 }]} accessibilityLabel={`${Math.min(c.intervals.rounds, Math.floor(cv / (c.intervals.brisk + c.intervals.easy)))} of ${c.intervals.rounds} rounds done`}>
+                  {Array.from({ length: c.intervals.rounds }, (_, i) => (
+                    <View key={i} style={[styles.seg, cv >= (i + 1) * (c.intervals!.brisk + c.intervals!.easy) && { backgroundColor: C.lime }]} />
+                  ))}
+                </View>
+              ) : (
+                <View style={{ flex: 1, marginRight: 14 }}>
+                  <Bar pct={cpct} color={C.lime} track="rgba(255,255,255,.3)" style={{ marginTop: 0 }} />
+                </View>
+              )}
+              <View style={styles.cta}>
+                <T w="heavy" style={{ fontSize: 13 }}>
+                  {cpct >= 100 ? 'View' : cv > 0 ? 'Continue' : 'Start'}
+                </T>
+              </View>
+            </View>
+          </Glass>
         </Pressable>
-      ) : null}
 
-      <Pressable accessibilityRole="button" onPress={() => router.push('/challenge')} style={styles.pad}>
-        <View style={styles.challenge}>
-          <View style={[s.row, { gap: 8 }]}>
-            <View style={styles.boltWrap}>
-              <BoltIcon size={16} />
-            </View>
-            <T w="heavy" style={{ color: '#fff', fontSize: 15, flex: 1 }}>
-              Daily Challenge
-            </T>
-            <View style={styles.xp}>
-              <T w="heavy" style={{ fontSize: 11 }}>
-                {cpct >= 100 ? 'Done' : `+${c.xp} XP`}
-              </T>
-            </View>
-          </View>
-          <T w="heavy" style={{ color: '#fff', fontSize: 17, marginTop: 10 }}>
-            {c.title}
-          </T>
-          <T w="semi" style={{ color: C.lavender, fontSize: 13, lineHeight: 19, marginTop: 2, maxWidth: 260 }}>
-            {c.desc}
-          </T>
-          <View style={[s.row, { justifyContent: 'space-between', marginTop: 12 }]}>
-            {c.intervals ? (
-              <View style={[s.row, { gap: 6 }]} accessibilityLabel={`${Math.min(c.intervals.rounds, Math.floor(cv / (c.intervals.brisk + c.intervals.easy)))} of ${c.intervals.rounds} rounds done`}>
-                {Array.from({ length: c.intervals.rounds }, (_, i) => (
-                  <View key={i} style={[styles.seg, cv >= (i + 1) * (c.intervals!.brisk + c.intervals!.easy) && { backgroundColor: C.lime }]} />
-                ))}
-              </View>
-            ) : (
-              <View style={{ flex: 1, marginRight: 14 }}>
-                <Bar pct={cpct} color={C.lime} track="rgba(255,255,255,.3)" style={{ marginTop: 0 }} />
-              </View>
-            )}
-            <View style={styles.cta}>
-              <T w="heavy" style={{ fontSize: 13 }}>
-                {cpct >= 100 ? 'View' : cv > 0 ? 'Continue ›' : 'Start ›'}
-              </T>
-            </View>
-          </View>
-        </View>
-      </Pressable>
-
-      <View style={[styles.pad, { gap: 10 }]}>
-        <SectionHead title="Today Stats" right="See all ›" onRight={() => router.navigate('/activity')} />
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }} style={{ marginTop: -6 }}>
-        <StatCard icon={<StepsIcon size={12} color={C.ink} />} iconBg={C.lime} label="Steps" tint={C.limeSoft}>
-          <Wave values={days.map((k) => stepsOn(state, k))} height={46} color="#7FB51E" fill="#D9F29A" />
-          <View style={styles.statVal}>
-            <CountUp value={stepsOn(state, t)} format={fmt} style={{ fontSize: 22 }} />
-            <T style={{ fontSize: 11, color: '#5C6B3A' }}>steps</T>
-          </View>
-        </StatCard>
-        <StatCard icon={<FlameIcon size={12} color={C.ink} />} iconBg="#BFE6F8" label="Calories" tint="#E2F3FB">
-          <Sticks values={days.map((k) => kcalOn(state, k))} height={46} color={C.sky} />
-          <View style={styles.statVal}>
-            <CountUp value={kcalOn(state, t)} format={fmt} style={{ fontSize: 22 }} />
-            <T style={{ fontSize: 11, color: '#2E5F78' }}>kcal</T>
-          </View>
-        </StatCard>
-        <StatCard icon={<HeartIcon size={12} color={C.ink} />} iconBg="#FCD3E0" label="Heart rate" tint={C.pinkSoft}>
-          {hrVals.length > 1 ? (
-            <>
-              <Wave values={hrVals} height={46} color={C.pink} />
-              <View style={styles.statVal}>
-                <CountUp value={hr[hr.length - 1].bpm} format={fmt} style={{ fontSize: 22 }} />
-                <T style={{ fontSize: 11, color: C.pinkInk }}>bpm</T>
-              </View>
-            </>
-          ) : (
-            <T w="semi" style={{ fontSize: 12, color: C.pinkInk, lineHeight: 17, height: 74, paddingTop: 6 }}>
-              Wear a watch that saves heart rate to Health Connect to see it here.
-            </T>
-          )}
-        </StatCard>
-      </ScrollView>
-
-      <View style={[styles.pad, { gap: 10 }]}>
-        <SectionHead title="Recent Activity" right={last ? 'See all ›' : undefined} onRight={() => router.navigate('/activity')} />
         {last ? (
           <Pressable accessibilityRole="button" accessibilityLabel={`${sessionTitle(last)}, open summary`} onPress={() => router.push({ pathname: '/summary', params: { id: last.id } })}>
-            {last.route.length > 1 ? (
-              <RouteMap route={last.route} height={212} color={SPORTS[last.sport].color} radius={24} />
-            ) : (
-              <View style={[styles.artCard, { backgroundColor: SPORTS[last.sport].soft }]}>
-                <Image source={ART[last.sport]} contentFit="contain" style={{ width: 200, height: 150 }} />
-              </View>
-            )}
-            <View style={styles.expand}>
-              <ExpandIcon color={C.ink} />
-            </View>
-            <View style={styles.recent}>
-              <View style={[styles.sportDot, { backgroundColor: SPORTS[last.sport].color }]}>
-                <SportIcon sport={last.sport} size={18} />
-              </View>
+            <Glass radius={26} interactive style={styles.recent}>
+              {last.route.length > 1 ? (
+                <RouteMap route={last.route} height={64} width={64} color={SPORTS[last.sport].color} radius={20} />
+              ) : (
+                <View style={[styles.recentArt, { backgroundColor: SPORTS[last.sport].soft }]}>
+                  <Image source={ART[last.sport]} contentFit="contain" style={{ width: 56, height: 56 }} />
+                </View>
+              )}
               <View style={{ flex: 1 }}>
-                <T w="heavy" style={{ fontSize: 14 }}>
-                  {sessionTitle(last)}
-                </T>
-                <T w="semi" style={{ fontSize: 12, color: C.muted }} numberOfLines={1}>
+                <View style={[s.row, { gap: 6 }]}>
+                  <View style={[styles.sportDot, { backgroundColor: SPORTS[last.sport].color }]}>
+                    <SportIcon sport={last.sport} size={12} />
+                  </View>
+                  <T w="heavy" style={{ fontSize: 14, flex: 1 }} numberOfLines={1}>
+                    {sessionTitle(last)}
+                  </T>
+                </View>
+                <T w="semi" style={{ fontSize: 12, color: C.muted, marginTop: 2 }} numberOfLines={1}>
                   {sessionLine(last)}
                 </T>
               </View>
-            </View>
+              <View style={{ marginRight: 8 }}>
+                <ArrowIcon size={18} color={C.ink} />
+              </View>
+            </Glass>
           </Pressable>
         ) : (
-          <Card style={{ alignItems: 'center', paddingVertical: 22, gap: 6 }}>
+          <Card style={{ alignItems: 'center', paddingVertical: 20, gap: 4 }}>
             <T w="heavy" style={{ fontSize: 15 }}>
               Your first workout will show here
             </T>
             <T w="semi" style={{ fontSize: 13, color: C.muted, textAlign: 'center' }}>
-              Tap the purple button below to walk, run, ride or swim.
+              Tap the lime button below to walk, run, ride or swim.
             </T>
           </Card>
         )}
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </GlassScreen>
   );
 }
 
-function StatCard({ icon, iconBg, label, tint, children }: { icon: React.ReactNode; iconBg: string; label: string; tint: string; children: React.ReactNode }) {
+function Mini({ v, l }: { v: string; l: string }) {
   return (
-    <View style={styles.stat}>
-      <View style={[s.row, { gap: 6 }]}>
-        <View style={[styles.statIcon, { backgroundColor: iconBg }]}>{icon}</View>
-        <T style={{ fontSize: 12 }}>{label}</T>
-      </View>
-      <View style={[styles.statInner, { backgroundColor: tint }]}>{children}</View>
+    <View style={{ flex: 1 }}>
+      <T w="heavy" style={{ fontSize: 15 }}>
+        {v}
+      </T>
+      <T style={{ fontSize: 10, color: C.muted }}>{l}</T>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  pad: { paddingHorizontal: 20 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.lime, overflow: 'hidden' },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.orangeSoft, borderRadius: 99, paddingHorizontal: 11, paddingVertical: 8 },
-  iconBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: C.line2, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.lime, overflow: 'hidden' },
+  streak: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 13 },
   dot: { position: 'absolute', top: 10, right: 11, width: 9, height: 9, borderRadius: 5, backgroundColor: C.pink, borderWidth: 2, borderColor: '#fff' },
-  liveBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.ink, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 },
+  liveBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 13 },
   liveDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: C.lime },
-  challenge: { backgroundColor: C.purple, borderRadius: 26, padding: 16 },
-  boltWrap: { width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(255,255,255,.2)', alignItems: 'center', justifyContent: 'center' },
-  xp: { backgroundColor: C.lime, borderRadius: 99, paddingHorizontal: 9, paddingVertical: 4 },
+  today: { width: 200, padding: 16 },
+  todayBig: { fontSize: 40, lineHeight: 44, letterSpacing: -1, marginTop: 2 },
+  mini: { flexDirection: 'row', gap: 4, marginTop: 12 },
+  boltWrap: { width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(255,255,255,.22)', alignItems: 'center', justifyContent: 'center' },
   seg: { width: 34, height: 8, borderRadius: 99, backgroundColor: 'rgba(255,255,255,.3)' },
-  cta: { backgroundColor: '#fff', borderRadius: 99, paddingHorizontal: 14, paddingVertical: 8 },
-  stat: { width: 152, backgroundColor: '#fff', borderRadius: 22, padding: 10 },
-  statIcon: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  statInner: { marginTop: 8, borderRadius: 16, padding: 8, paddingBottom: 6 },
-  statVal: { flexDirection: 'row', alignItems: 'baseline', gap: 4, marginTop: 2 },
-  artCard: { height: 212, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  expand: { position: 'absolute', right: 12, top: 12, width: 34, height: 34, borderRadius: 17, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  recent: { position: 'absolute', left: 10, right: 10, bottom: 10, backgroundColor: '#fff', borderRadius: 18, padding: 10, flexDirection: 'row', alignItems: 'center', gap: 10, shadowColor: C.ink, shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
-  sportDot: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  cta: { backgroundColor: '#fff', borderRadius: 99, paddingHorizontal: 15, paddingVertical: 9 },
+  recent: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8 },
+  recentArt: { width: 64, height: 64, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  sportDot: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  shadow: { position: 'absolute', left: '14%', right: '8%', bottom: '-3%', height: '7%', borderRadius: 999, backgroundColor: 'rgba(60,50,120,0.22)' },
 });

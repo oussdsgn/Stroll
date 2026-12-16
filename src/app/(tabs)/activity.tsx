@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Wave } from '@/components/charts';
+import { BlurredPark, GlassScreen } from '@/components/glass';
 import { CountUp } from '@/components/count-up';
 import { Card, SectionHead, SportIcon, T, TickBar } from '@/components/ui';
 import { C, TAB_SPACE } from '@/constants/theme';
@@ -45,7 +46,8 @@ export default function Activity() {
   const hrVals = hr.filter((_, i) => i % Math.max(1, Math.floor(hr.length / 40)) === 0).map((x) => x.bpm);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.page }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: TAB_SPACE + insets.bottom + 8, paddingHorizontal: 20, gap: 12 }}>
+    <GlassScreen backdrop={<BlurredPark shift={0.35} />}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: TAB_SPACE + insets.bottom + 8, paddingHorizontal: 20, gap: 12 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <T w="heavy" style={{ fontSize: 28 }}>
           Activity
@@ -167,16 +169,17 @@ export default function Activity() {
         </Card>
       )}
     </ScrollView>
+    </GlassScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  seg: { flexDirection: 'row', backgroundColor: '#fff', borderRadius: 99, padding: 4 },
+  seg: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 99, padding: 4 },
   segBtn: { borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7 },
   chart: { height: 140, marginTop: 14, flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   col: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' },
   tip: { position: 'absolute', top: 0, backgroundColor: C.lime, borderRadius: 99, paddingHorizontal: 6, paddingVertical: 3, minWidth: 48, alignItems: 'center', zIndex: 2 },
-  sumPill: { flex: 1, backgroundColor: C.page, borderRadius: 99, paddingVertical: 7, alignItems: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 10 },
+  sumPill: { flex: 1, backgroundColor: 'rgba(255,255,255,0.5)', borderRadius: 99, paddingVertical: 7, alignItems: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 10 },
   icon: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
 });
