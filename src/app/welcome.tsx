@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowIcon, StepsIcon } from '@/components/icons';
 import { BigButton, T } from '@/components/ui';
 import { BlurredPark, GlassScreen } from '@/components/glass';
-import { C, F } from '@/constants/theme';
+import { C, F, G, R, TYPE } from '@/constants/theme';
 import { useStroll } from '@/lib/store';
 
 function Tile({ v, bg, tag, tagBg, tilt, children }: { v: SharedValue<number>; bg: string; tag: string; tagBg: string; tilt: number; children: ReactNode }) {
@@ -16,7 +16,7 @@ function Tile({ v, bg, tag, tagBg, tilt, children }: { v: SharedValue<number>; b
   return (
     <Animated.View style={[styles.tile, { backgroundColor: bg }, a]}>
       <View style={[styles.tag, { backgroundColor: tagBg }]}>
-        <T w="heavy" style={{ color: '#fff', fontSize: 12 }}>
+        <T w="heavy" style={{ color: C.white, fontSize: TYPE.label }}>
           {tag}
         </T>
       </View>
@@ -51,7 +51,7 @@ export default function Welcome() {
           <View style={styles.mark}>
             <StepsIcon size={18} color={C.ink} />
           </View>
-          <T w="heavy" style={{ color: '#fff', fontSize: 20 }}>
+          <T w="heavy" style={{ color: C.white, fontSize: TYPE.stat }}>
             Stroll
           </T>
         </View>
@@ -74,10 +74,10 @@ export default function Welcome() {
         </View>
 
         <View style={{ gap: 8, marginTop: 4 }}>
-          <T w="heavy" style={{ color: '#fff', fontSize: 28, lineHeight: 32, textAlign: 'center' }}>
+          <T w="heavy" style={{ color: C.white, fontSize: TYPE.title, lineHeight: 32, textAlign: 'center' }}>
             Walk, run, ride, swim.{'\n'}Every move counts.
           </T>
-          <T w="semi" style={{ color: C.lavender, fontSize: 14, lineHeight: 21, textAlign: 'center' }}>
+          <T w="semi" style={{ color: C.lavender, fontSize: TYPE.body, lineHeight: 21, textAlign: 'center' }}>
             One app for every sport, with daily challenges, streaks and badges.
           </T>
         </View>
@@ -96,7 +96,7 @@ export default function Welcome() {
             style={styles.input}
           />
           <BigButton label="Get started" onPress={start} icon={<ArrowIcon color={C.ink} />} />
-          <T w="semi" style={{ color: C.lavender, fontSize: 12, textAlign: 'center', lineHeight: 17 }}>
+          <T w="semi" style={{ color: C.lavender, fontSize: TYPE.label, textAlign: 'center', lineHeight: 17 }}>
             Stroll will ask for your step counter, location (for routes) and Health Connect (steps and heart rate).
           </T>
         </View>
@@ -107,9 +107,9 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
-  mark: { width: 32, height: 32, borderRadius: 11, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
+  mark: { width: 32, height: 32, borderRadius: R.sm, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 6 },
-  tile: { width: '47.5%', height: 168, borderRadius: 28, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' },
-  tag: { position: 'absolute', left: 12, top: 12, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5, zIndex: 2 },
-  input: { height: 54, borderRadius: 99, backgroundColor: 'rgba(255,255,255,.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', paddingHorizontal: 20, fontFamily: F.bold, fontSize: 15, color: '#fff' },
+  tile: { width: '47.5%', height: 168, borderRadius: R.lg, overflow: 'hidden', borderWidth: 1, borderColor: G.rimSoft },
+  tag: { position: 'absolute', left: 12, top: 12, borderRadius: R.pill, paddingHorizontal: 10, paddingVertical: 4, zIndex: 2 },
+  input: { height: 54, borderRadius: R.pill, backgroundColor: 'rgba(255,255,255,.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', paddingHorizontal: 20, fontFamily: F.bold, fontSize: TYPE.body, color: C.white },
 });

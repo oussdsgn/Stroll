@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Glass } from '@/components/glass';
 import { ChartIcon, HomeIcon, PlusIcon, TrophyIcon, UserIcon, WalkIcon } from '@/components/icons';
-import { C } from '@/constants/theme';
+import { C, G, R, shadow } from '@/constants/theme';
 import { useStroll } from '@/lib/store';
 
 const ICONS = { index: HomeIcon, activity: ChartIcon, quests: TrophyIcon, profile: UserIcon } as const;
@@ -18,7 +18,7 @@ function PillBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const { live } = useStroll();
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-      <Glass radius={99} style={styles.bar}>
+      <Glass radius={R.pill} style={styles.bar}>
         {state.routes.map((route, i) => {
           const name = route.name as keyof typeof ICONS;
           const Icon = ICONS[name];
@@ -32,8 +32,8 @@ function PillBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
                   accessibilityLabel={live ? 'Back to your workout' : 'Start an activity'}
                   onPress={() => router.push(live ? '/live' : '/start')}
                   style={({ pressed }) => [pressed && { transform: [{ scale: 0.94 }] }]}>
-                  <Glass tone={live ? 'purple' : 'lime'} radius={30} interactive style={styles.start}>
-                    {live ? <WalkIcon size={24} color="#fff" /> : <PlusIcon size={26} color={C.ink} />}
+                  <Glass tone={live ? 'purple' : 'lime'} radius={R.lg} interactive style={styles.start}>
+                    {live ? <WalkIcon size={24} color={C.white} /> : <PlusIcon size={26} color={C.ink} />}
                   </Glass>
                 </Pressable>
               ) : null}
@@ -60,7 +60,7 @@ export default function TabsLayout() {
   const { state } = useStroll();
   if (!state.onboarded) return <Redirect href="/welcome" />;
   return (
-    <Tabs tabBar={(p) => <PillBar {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: '#CFC7F4' } }}>
+    <Tabs tabBar={(p) => <PillBar {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.haze } }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="activity" />
       <Tabs.Screen name="quests" />
@@ -71,8 +71,8 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 18 },
-  bar: { height: 68, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 6, shadowColor: '#2B226E', shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } },
-  tab: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
-  tabOn: { backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 1, borderColor: '#fff' },
+  bar: { height: 68, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 6, ...shadow },
+  tab: { width: 54, height: 54, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center' },
+  tabOn: { backgroundColor: G.frostHi, borderWidth: 1, borderColor: C.white },
   start: { width: 60, height: 60, alignItems: 'center', justifyContent: 'center' },
 });

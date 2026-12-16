@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 
-import { F } from '@/constants/theme';
+import { C, F, R } from '@/constants/theme';
 import type { Sport } from '@/lib/game';
 
 const ART = {
@@ -127,7 +127,7 @@ export function SportScene({ sport, height, resting, fast = false, radius = 32, 
           {[0.24, 0.5, 0.76].map((y) => (
             <View key={y} style={[st.lane, { top: height * y }]}>
               {Array.from({ length: 40 }, (_, i) => (
-                <View key={i} style={[st.buoy, { backgroundColor: i % 4 === 0 ? '#F0568B' : '#fff' }]} />
+                <View key={i} style={[st.buoy, { backgroundColor: i % 4 === 0 ? '#F0568B' : C.white }]} />
               ))}
             </View>
           ))}
@@ -206,9 +206,9 @@ const st = StyleSheet.create({
   park: { position: 'absolute', left: 0, top: 0, flexDirection: 'row' },
   lanes: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 2400 },
   lane: { position: 'absolute', left: 0, height: 6, flexDirection: 'row', gap: 6 },
-  buoy: { width: 54, height: 6, borderRadius: 3 },
+  buoy: { width: 54, height: 6, borderRadius: R.xs },
   center: { position: 'absolute', left: '50%' },
-  shadow: { position: 'absolute', left: '16%', right: '10%', bottom: '-2%', height: '6%', borderRadius: 999, backgroundColor: '#3C3278' },
+  shadow: { position: 'absolute', left: '16%', right: '10%', bottom: '-2%', height: '6%', borderRadius: R.pill, backgroundColor: '#3C3278' },
   zz: { position: 'absolute', right: '12%', top: '6%', flexDirection: 'row', gap: 2 },
-  zText: { fontFamily: F.heavy, color: '#fff', textShadowColor: 'rgba(0,0,0,.25)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 2 } },
+  zText: { fontFamily: F.heavy, color: C.white, textShadowColor: 'rgba(0,0,0,.25)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 2 } },
 });

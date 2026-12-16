@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { R } from '@/constants/theme';
 
 const COLORS = ['#2FA84F', '#B8E86B', '#FF7A45', '#F5A524', '#2F8CF0', '#F2546B'];
 /** Stable pseudo-random number in [0, 1) for piece i, channel k (keeps render pure). */
@@ -44,4 +45,4 @@ export function Confetti({ count = 70 }: { count?: number }) {
   );
 }
 
-const styles = StyleSheet.create({ piece: { position: 'absolute', left: 0, top: 0, borderRadius: 2 } });
+const styles = StyleSheet.create({ piece: { position: 'absolute', left: 0, top: 0, borderRadius: R.xs } });

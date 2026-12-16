@@ -4,12 +4,12 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BlurredPark, Glass, GlassScreen } from '@/components/glass';
+import { BlurredPark, Glass, GlassButton, GlassScreen } from '@/components/glass';
 import { Confetti } from '@/components/confetti';
 import { BackIcon } from '@/components/icons';
 import { RouteMap } from '@/components/route-map';
-import { BigButton, Pill, RoundButton, T } from '@/components/ui';
-import { C } from '@/constants/theme';
+import { BigButton, Pill, T } from '@/components/ui';
+import { C, frost, R, TYPE } from '@/constants/theme';
 import { fmt, levelTitle, mmss, pace, sessionTitle, speedKmh, SPORTS, swimPace, type Session } from '@/lib/game';
 import { useStroll } from '@/lib/store';
 
@@ -66,25 +66,25 @@ export default function Summary() {
     <GlassScreen backdrop={<BlurredPark shift={0.4} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         {x.route.length > 1 ? (
-          <RouteMap route={x.route} height={340 + insets.top} color={meta.color} radius={0} />
+          <RouteMap route={x.route} height={340 + insets.top} color={meta.color} radius={R.xs} />
         ) : (
           <View style={{ height: 300 + insets.top, backgroundColor: meta.soft, alignItems: 'center', justifyContent: 'center', paddingTop: insets.top }}>
             <Image source={ART[x.sport]} contentFit="contain" style={{ width: 260, height: 200 }} />
           </View>
         )}
         <View style={[styles.back, { top: insets.top + 14 }]}>
-          <RoundButton label="Close" onPress={close}>
+          <GlassButton label="Close" onPress={close}>
             <BackIcon color={C.ink} />
-          </RoundButton>
+          </GlassButton>
         </View>
 
-        <Glass tone="sheet" radius={34} style={styles.sheet}>
+        <Glass tone="sheet" radius={R.sheet} style={styles.sheet}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={{ flex: 1 }}>
-              <T style={{ fontSize: 13, color: C.muted }}>
+              <T style={{ fontSize: TYPE.body, color: C.muted }}>
                 {new Date(x.start).toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short' })} · {sessionTitle(x)}
               </T>
-              <T w="heavy" style={{ fontSize: 28, lineHeight: 32, marginTop: 2 }}>
+              <T w="heavy" style={{ fontSize: TYPE.title, lineHeight: 32, marginTop: 2 }}>
                 {title}
               </T>
             </View>
@@ -96,19 +96,19 @@ export default function Summary() {
           <View style={styles.grid}>
             {stats(x).map(([label, value, unit], i) => (
               <Animated.View key={label} entering={FadeInDown.delay(100 + i * 80)} style={[styles.stat, label === 'Avg heart rate' && { backgroundColor: 'rgba(253,231,238,0.8)' }]}>
-                <T style={{ fontSize: 12, color: label === 'Avg heart rate' ? C.pinkInk : C.muted }}>{label}</T>
-                <T w="heavy" style={{ fontSize: 24 }}>
+                <T style={{ fontSize: TYPE.label, color: label === 'Avg heart rate' ? C.pinkInk : C.muted }}>{label}</T>
+                <T w="heavy" style={{ fontSize: TYPE.stat }}>
                   {value}
-                  {unit ? <T style={{ fontSize: 13 }}> {unit}</T> : null}
+                  {unit ? <T style={{ fontSize: TYPE.body }}> {unit}</T> : null}
                 </T>
               </Animated.View>
             ))}
           </View>
-          {x.sport === 'cycle' && x.climbM ? <T style={{ fontSize: 13, color: C.muted }}>Climb: {x.climbM} m · {fmt(x.kcal)} kcal</T> : null}
+          {x.sport === 'cycle' && x.climbM ? <T style={{ fontSize: TYPE.body, color: C.muted }}>Climb: {x.climbM} m · {fmt(x.kcal)} kcal</T> : null}
 
           {chips.length ? (
             <View style={{ gap: 10 }}>
-              <T w="heavy" style={{ fontSize: 17, marginTop: 4 }}>
+              <T w="heavy" style={{ fontSize: TYPE.heading, marginTop: 4 }}>
                 Rewards
               </T>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -131,8 +131,8 @@ export default function Summary() {
 
 const styles = StyleSheet.create({
   back: { position: 'absolute', left: 18 },
-  sheet: { marginTop: -30, minHeight: 520, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24, gap: 14 },
-  avatar: { width: 74, height: 74, borderRadius: 24, backgroundColor: C.purple, overflow: 'hidden', borderWidth: 3, borderColor: 'rgba(255,255,255,0.9)' },
+  sheet: { marginTop: -30, minHeight: 520, borderBottomLeftRadius: R.xs, borderBottomRightRadius: R.xs, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24, gap: 14 },
+  avatar: { width: 74, height: 74, borderRadius: R.md, backgroundColor: C.purple, overflow: 'hidden', borderWidth: 3, borderColor: 'rgba(255,255,255,0.9)' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  stat: { width: '48.4%', backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12 },
+  stat: { width: '48.4%', ...frost, borderRadius: R.md, paddingHorizontal: 14, paddingVertical: 12 },
 });

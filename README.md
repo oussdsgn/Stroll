@@ -41,6 +41,20 @@ The look is liquid glass over Stroll's park scene: on iOS 26 it uses Apple's Liq
 
 All data is stored on the phone with AsyncStorage. Stroll only reads from Health Connect; it never writes to it. Google / Apple sign-in and cloud sync are planned for a later version.
 
+## Design tokens
+
+All visual values live in `src/constants/theme.ts`; screens use these instead of literals:
+
+| Token | What it holds |
+| --- | --- |
+| `C` | Colours: brand (purple, lime), inks, sport tints, backdrops (`grass`, `haze`, `pool`, `night`) |
+| `G`, `frost` | Glass values: frosted fill and rim, bar tracks on light and dark glass. `...frost` styles a small frosted item |
+| `GLASS_TONES` | The seven materials of `<Glass tone>`: light, sheet, purple, lime, sky, dark, darkSheet |
+| `TYPE` | Text sizes by role: micro 11, label 12, body 14, heading 17, stat 22, title 28, hero 40, display 52 (`<T size="heading">`) |
+| `R` | Corner radii: xs 4, sm 12, md 20, lg 28, sheet 36, pill 999 (also circles) |
+| `S` | Spacing on a 2 pt grid: 2, 4, 8, 12, 16, 20, 24 |
+| `shadow` | The purple shadow under floating glass |
+
 ## Run it
 
 ```bash

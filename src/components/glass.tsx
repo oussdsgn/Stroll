@@ -5,24 +5,17 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { createContext, use, useRef, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { C, GLASS_TONES, type GlassTone } from '@/constants/theme';
+
 /**
  * Liquid glass. On iOS 26+ this is Apple's real Liquid Glass (expo-glass-effect). Elsewhere it is
  * frosted glass: a blur of the screen's backdrop, a light sheen and a bright rim. On Android the
  * blur needs to know what is behind it, so every screen draws its backdrop inside <GlassScreen>.
  */
-export type Tone = 'light' | 'sheet' | 'purple' | 'lime' | 'sky' | 'dark' | 'darkSheet';
+export type Tone = GlassTone;
 
 const LIQUID = Platform.OS === 'ios' && isLiquidGlassAvailable();
-
-const TONES: Record<Tone, { sheen: [string, string]; rim: string; top: string; blur: 'light' | 'dark'; tint?: string; scheme?: 'light' | 'dark' }> = {
-  light: { sheen: ['rgba(255,255,255,0.66)', 'rgba(255,255,255,0.26)'], rim: 'rgba(255,255,255,0.7)', top: 'rgba(255,255,255,0.95)', blur: 'light' },
-  sheet: { sheen: ['rgba(255,255,255,0.74)', 'rgba(255,255,255,0.54)'], rim: 'rgba(255,255,255,0.85)', top: '#fff', blur: 'light' },
-  purple: { sheen: ['rgba(132,114,255,0.92)', 'rgba(98,80,232,0.78)'], rim: 'rgba(255,255,255,0.45)', top: 'rgba(255,255,255,0.65)', blur: 'light', tint: 'rgba(110,94,240,0.78)' },
-  lime: { sheen: ['rgba(214,248,130,0.95)', 'rgba(176,226,70,0.8)'], rim: 'rgba(255,255,255,0.7)', top: '#fff', blur: 'light', tint: 'rgba(190,236,90,0.85)' },
-  sky: { sheen: ['rgba(92,190,240,0.94)', 'rgba(40,150,215,0.84)'], rim: 'rgba(255,255,255,0.6)', top: 'rgba(255,255,255,0.8)', blur: 'light', tint: 'rgba(50,160,225,0.82)' },
-  dark: { sheen: ['rgba(255,255,255,0.2)', 'rgba(255,255,255,0.06)'], rim: 'rgba(255,255,255,0.22)', top: 'rgba(255,255,255,0.4)', blur: 'dark', tint: 'rgba(30,26,64,0.35)', scheme: 'dark' },
-  darkSheet: { sheen: ['rgba(30,26,64,0.66)', 'rgba(20,18,44,0.86)'], rim: 'rgba(255,255,255,0.22)', top: 'rgba(255,255,255,0.35)', blur: 'dark', tint: 'rgba(20,18,44,0.6)', scheme: 'dark' },
-};
+const TONES = GLASS_TONES;
 
 type ViewRef = ComponentRef<typeof View>;
 // Keeps the blur and sheen under the content (web paints positioned layers over plain SVG otherwise).
@@ -30,7 +23,7 @@ const BEHIND = { zIndex: -1 } as const;
 const Target = createContext<RefObject<ViewRef | null> | null>(null);
 
 /** A screen with a backdrop the glass on it refracts. `backdrop` is drawn full-screen behind `children`. */
-export function GlassScreen({ backdrop, children, bg = '#CFC7F4' }: { backdrop: ReactNode; children: ReactNode; bg?: string }) {
+export function GlassScreen({ backdrop, children, bg = C.haze }: { backdrop: ReactNode; children: ReactNode; bg?: string }) {
   const ref = useRef<ViewRef>(null);
   return (
     <View style={{ flex: 1, backgroundColor: bg }}>

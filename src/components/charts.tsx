@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { C, R } from '@/constants/theme';
 
 /** Smooth wave through values (Today Stats steps card, heart-rate chart). */
 export function Wave({ values, height, color, fill, dot = false }: { values: number[]; height: number; color: string; fill?: string; dot?: boolean }) {
@@ -25,7 +26,7 @@ export function Wave({ values, height, color, fill, dot = false }: { values: num
         <Svg width={w} height={height}>
           {fill ? <Path d={`${d} L${w} ${height} L0 ${height}Z`} fill={fill} /> : null}
           <Path d={d} stroke={color} strokeWidth={2.5} fill="none" />
-          {dot ? <Circle cx={peak[0]} cy={peak[1]} r={5} fill={color} stroke="#fff" strokeWidth={2} /> : null}
+          {dot ? <Circle cx={peak[0]} cy={peak[1]} r={5} fill={color} stroke={C.white} strokeWidth={2} /> : null}
         </Svg>
       ) : null}
     </View>
@@ -38,7 +39,7 @@ export function Sticks({ values, height, color }: { values: number[]; height: nu
   return (
     <View style={{ height, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
       {values.map((v, i) => (
-        <View key={i} style={{ width: 4, borderRadius: 2, backgroundColor: color, height: Math.max(4, (v / max) * height) }} />
+        <View key={i} style={{ width: 4, borderRadius: R.xs, backgroundColor: color, height: Math.max(4, (v / max) * height) }} />
       ))}
     </View>
   );

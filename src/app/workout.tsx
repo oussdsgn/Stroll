@@ -4,9 +4,9 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackIcon, CloseIcon } from '@/components/icons';
-import { BlurredPark, GlassScreen } from '@/components/glass';
-import { Card, RoundButton, SportIcon, T } from '@/components/ui';
-import { C } from '@/constants/theme';
+import { BlurredPark, GlassButton, GlassScreen } from '@/components/glass';
+import { Card, SportIcon, T } from '@/components/ui';
+import { C, frost, R, TYPE } from '@/constants/theme';
 import { fmt, mmss, monthlyTotals, pace, sessionLine, sessionTitle, speedKmh, SPORT_LIST, SPORTS, swimPace, type Sport } from '@/lib/game';
 import { useStroll } from '@/lib/store';
 import { useNow } from '@/lib/use-now';
@@ -39,10 +39,10 @@ export default function Workout() {
     <GlassScreen backdrop={<BlurredPark shift={0.6} />}>
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24, paddingHorizontal: 20, gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <RoundButton label="Back" onPress={() => router.back()}>
+        <GlassButton label="Back" onPress={() => router.back()}>
           <BackIcon color={C.ink} />
-        </RoundButton>
-        <T w="heavy" style={{ fontSize: 22 }}>
+        </GlassButton>
+        <T w="heavy" style={{ fontSize: TYPE.stat }}>
           Workout details
         </T>
       </View>
@@ -53,7 +53,7 @@ export default function Workout() {
           return (
             <Pressable key={sp} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => setSport(sp)} style={[styles.tab, on && { backgroundColor: C.ink }]}>
               {on ? <View style={[styles.tabDot, { backgroundColor: SPORTS[sp].color }]} /> : null}
-              <T w={on ? 'heavy' : 'bold'} style={{ fontSize: 13, color: on ? '#fff' : C.ink }}>
+              <T w={on ? 'heavy' : 'bold'} style={{ fontSize: TYPE.body, color: on ? C.white : C.ink }}>
                 {SPORTS[sp].label}
               </T>
             </Pressable>
@@ -61,12 +61,12 @@ export default function Workout() {
         })}
       </View>
 
-      <Card style={{ padding: 16, borderRadius: 26 }}>
+      <Card style={{ padding: 16, borderRadius: R.lg }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <T w="heavy" style={{ fontSize: 16 }}>
+          <T w="heavy" style={{ fontSize: TYPE.heading }}>
             {meta.label === 'Cycle' ? 'Cycling' : meta.verb} progress
           </T>
-          <T style={{ fontSize: 12, color: C.muted }}>Monthly</T>
+          <T style={{ fontSize: TYPE.label, color: C.muted }}>Monthly</T>
         </View>
         <View style={styles.chart}>
           {months.map((m, i) => {
@@ -76,13 +76,13 @@ export default function Workout() {
               <Pressable key={m.label + i} accessibilityRole="button" accessibilityLabel={`${m.label}: ${unitVal(m)}`} onPress={() => setPicked(i)} style={styles.col}>
                 {on && metric(m) > 0 ? (
                   <View style={styles.tip}>
-                    <T w="heavy" style={{ fontSize: 10 }}>
+                    <T w="heavy" style={{ fontSize: TYPE.micro }}>
                       {unitVal(m)}
                     </T>
                   </View>
                 ) : null}
                 <View style={[styles.barCol, { height: h, backgroundColor: on ? C.ink : i > picked ? C.lavender2 : C.line }]} />
-                <T w={on ? 'heavy' : 'bold'} style={{ fontSize: 11, color: on ? C.ink : C.muted, marginTop: 6 }}>
+                <T w={on ? 'heavy' : 'bold'} style={{ fontSize: TYPE.micro, color: on ? C.ink : C.muted, marginTop: 6 }}>
                   {m.label}
                 </T>
               </Pressable>
@@ -106,11 +106,11 @@ export default function Workout() {
       </Card>
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <T w="heavy" style={{ fontSize: 17 }}>
+        <T w="heavy" style={{ fontSize: TYPE.heading }}>
           Workout schedule
         </T>
         <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/plan', params: { sport } })} style={styles.plan}>
-          <T w="heavy" style={{ fontSize: 12 }}>
+          <T w="heavy" style={{ fontSize: TYPE.label }}>
             + Plan
           </T>
         </Pressable>
@@ -121,16 +121,16 @@ export default function Workout() {
             <View key={p.id} style={styles.planRow}>
               <View style={[styles.stripe, { backgroundColor: SPORTS[p.sport].color }]} />
               <View style={{ flex: 1 }}>
-                <T w="heavy" style={{ fontSize: 14 }}>
+                <T w="heavy" style={{ fontSize: TYPE.body }}>
                   {p.title}
                 </T>
-                <T w="semi" style={{ fontSize: 12, color: C.muted }}>
+                <T w="semi" style={{ fontSize: TYPE.label, color: C.muted }}>
                   {new Date(p.at).toLocaleString('en-US', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                   {p.notifId ? ' · reminder on' : ''}
                 </T>
               </View>
               <View style={[styles.tag, { backgroundColor: SPORTS[p.sport].soft }]}>
-                <T w="heavy" style={{ fontSize: 11, color: SPORTS[p.sport].ink }}>
+                <T w="heavy" style={{ fontSize: TYPE.micro, color: SPORTS[p.sport].ink }}>
                   {SPORTS[p.sport].label}
                 </T>
               </View>
@@ -142,13 +142,13 @@ export default function Workout() {
         </View>
       ) : (
         <Card>
-          <T w="semi" style={{ fontSize: 13, color: C.muted }}>
+          <T w="semi" style={{ fontSize: TYPE.body, color: C.muted }}>
             Nothing planned. Plan a workout and Stroll reminds you 10 minutes before.
           </T>
         </Card>
       )}
 
-      <T w="heavy" style={{ fontSize: 17 }}>
+      <T w="heavy" style={{ fontSize: TYPE.heading }}>
         Recent {meta.noun}s
       </T>
       {history.length ? (
@@ -159,14 +159,14 @@ export default function Workout() {
                 <SportIcon sport={sport} size={18} />
               </View>
               <View style={{ flex: 1 }}>
-                <T w="heavy" style={{ fontSize: 14 }}>
+                <T w="heavy" style={{ fontSize: TYPE.body }}>
                   {sessionTitle(x)}
                 </T>
-                <T w="semi" style={{ fontSize: 12, color: C.muted }} numberOfLines={1}>
+                <T w="semi" style={{ fontSize: TYPE.label, color: C.muted }} numberOfLines={1}>
                   {sessionLine(x)}
                 </T>
               </View>
-              <T w="heavy" style={{ fontSize: 13 }}>
+              <T w="heavy" style={{ fontSize: TYPE.body }}>
                 {mmss(x.secs)}
               </T>
             </Pressable>
@@ -174,7 +174,7 @@ export default function Workout() {
         </View>
       ) : (
         <Card>
-          <T w="semi" style={{ fontSize: 13, color: C.muted }}>
+          <T w="semi" style={{ fontSize: TYPE.body, color: C.muted }}>
             No {meta.noun}s yet.
           </T>
         </Card>
@@ -185,18 +185,18 @@ export default function Workout() {
 }
 
 const styles = StyleSheet.create({
-  tab: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 99, paddingHorizontal: 13, paddingVertical: 9 },
-  tabDot: { width: 8, height: 8, borderRadius: 4 },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: 6, ...frost, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 8 },
+  tabDot: { width: 8, height: 8, borderRadius: R.pill },
   chart: { height: 176, marginTop: 14, flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   col: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' },
-  barCol: { width: '100%', borderRadius: 99 },
-  tip: { position: 'absolute', top: 0, backgroundColor: C.lime, borderRadius: 99, paddingHorizontal: 6, paddingVertical: 3, minWidth: 56, alignItems: 'center', zIndex: 2 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14, backgroundColor: C.ink, borderRadius: 99, padding: 6 },
-  pillT: { flex: 1, color: '#fff', textAlign: 'center', fontSize: 12 },
-  pillGo: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  plan: { backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7 },
-  planRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 10 },
-  stripe: { width: 6, alignSelf: 'stretch', borderRadius: 99 },
-  tag: { borderRadius: 99, paddingHorizontal: 9, paddingVertical: 4 },
-  icon: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  barCol: { width: '100%', borderRadius: R.pill },
+  tip: { position: 'absolute', top: 0, backgroundColor: C.lime, borderRadius: R.pill, paddingHorizontal: 6, paddingVertical: 4, minWidth: 56, alignItems: 'center', zIndex: 2 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14, backgroundColor: C.ink, borderRadius: R.pill, padding: 6 },
+  pillT: { flex: 1, color: C.white, textAlign: 'center', fontSize: TYPE.label },
+  pillGo: { width: 36, height: 36, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center' },
+  plan: { ...frost, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 8 },
+  planRow: { flexDirection: 'row', alignItems: 'center', gap: 12, ...frost, borderRadius: R.md, paddingHorizontal: 12, paddingVertical: 10 },
+  stripe: { width: 6, alignSelf: 'stretch', borderRadius: R.pill },
+  tag: { borderRadius: R.pill, paddingHorizontal: 8, paddingVertical: 4 },
+  icon: { width: 38, height: 38, borderRadius: R.sm, alignItems: 'center', justifyContent: 'center' },
 });

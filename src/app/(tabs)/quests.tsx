@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BoltIcon, FlagIcon, FlameIcon, LockIcon, MountainIcon, StarIcon, StepsIcon } from '@/components/icons';
 import { Bar, Pill, SectionHead, SportIcon, T } from '@/components/ui';
 import { BlurredPark, GlassScreen } from '@/components/glass';
-import { C, TAB_SPACE } from '@/constants/theme';
+import { C, frost, R, TAB_SPACE, TYPE } from '@/constants/theme';
 import { BADGES, bestStreak, fmt, isActiveDay, keyToDate, level, levelTitle, quests, streak, todayKey, weekKeys, type Badge, type Quest } from '@/lib/game';
 import { useStroll } from '@/lib/store';
 
@@ -20,7 +20,7 @@ const LOOK: Record<Quest['kind'], { bg: string; color: string; ink: string; icon
 function BadgeArt({ b }: { b: Badge }) {
   if (b.label)
     return (
-      <T w="heavy" style={{ color: b.ink, fontSize: 15 }}>
+      <T w="heavy" style={{ color: b.ink, fontSize: TYPE.body }}>
         {b.label}
       </T>
     );
@@ -62,10 +62,10 @@ export default function Quests() {
       <Pressable key={x.id} accessibilityRole={x.id === 'chal' ? 'button' : undefined} disabled={x.id !== 'chal'} onPress={() => router.push('/challenge')} style={styles.quest}>
         <View style={[styles.qIcon, { backgroundColor: look.bg }]}>{look.icon}</View>
         <View style={{ flex: 1 }}>
-          <T w="heavy" style={{ fontSize: 14 }}>
+          <T w="heavy" style={{ fontSize: TYPE.body }}>
             {x.name}
           </T>
-          <T style={{ fontSize: 12, color: C.muted }}>{val}</T>
+          <T style={{ fontSize: TYPE.label, color: C.muted }}>{val}</T>
           <Bar pct={pct} color={look.color} height={7} />
         </View>
         {done ? <Pill label="Done" bg={C.ink} color={C.lime} /> : <Pill label={`+${x.xp} XP`} bg={look.bg} color={look.ink} />}
@@ -76,30 +76,30 @@ export default function Quests() {
   return (
     <GlassScreen backdrop={<BlurredPark shift={0.7} />}>
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: TAB_SPACE + insets.bottom + 8, paddingHorizontal: 20, gap: 12 }}>
-      <T w="heavy" style={{ fontSize: 28 }}>
+      <T w="heavy" style={{ fontSize: TYPE.title }}>
         Quests
       </T>
 
       <View style={styles.level}>
         <View style={styles.lvBadge}>
-          <T w="heavy" style={{ fontSize: 10, letterSpacing: 0.8 }}>
+          <T w="heavy" style={{ fontSize: TYPE.micro, letterSpacing: 0.8 }}>
             LEVEL
           </T>
-          <T w="heavy" style={{ fontSize: 28, lineHeight: 30 }}>
+          <T w="heavy" style={{ fontSize: TYPE.title, lineHeight: 30 }}>
             {L.L}
           </T>
         </View>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 6 }}>
-            <T w="heavy" style={{ color: '#fff', fontSize: 13 }}>
+            <T w="heavy" style={{ color: C.white, fontSize: TYPE.body }}>
               {levelTitle(L.L)}
             </T>
-            <T w="heavy" style={{ color: '#fff', fontSize: 13 }}>
+            <T w="heavy" style={{ color: C.white, fontSize: TYPE.body }}>
               {fmt(L.x)} / {fmt(L.hi)} XP
             </T>
           </View>
           <Bar pct={((L.x - L.lo) / (L.hi - L.lo)) * 100} color={C.lime} track="rgba(255,255,255,.25)" height={10} style={{ marginTop: 8 }} />
-          <T w="semi" style={{ color: C.lavender, fontSize: 12, marginTop: 6 }}>
+          <T w="semi" style={{ color: C.lavender, fontSize: TYPE.label, marginTop: 6 }}>
             {fmt(L.hi - L.x)} XP to level {L.L + 1}
           </T>
         </View>
@@ -107,10 +107,10 @@ export default function Quests() {
 
       <View style={styles.card}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <T w="heavy" style={{ fontSize: 14 }}>
+          <T w="heavy" style={{ fontSize: TYPE.body }}>
             {streak(state)}-day streak
           </T>
-          <T style={{ fontSize: 12, color: C.muted }}>Best {bestStreak(state)} days</T>
+          <T style={{ fontSize: TYPE.label, color: C.muted }}>Best {bestStreak(state)} days</T>
         </View>
         <View style={{ flexDirection: 'row', marginTop: 10 }}>
           {weekKeys().map((k) => {
@@ -119,14 +119,14 @@ export default function Quests() {
             return (
               <View key={k} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
                 <View style={[styles.day, on ? { backgroundColor: today ? C.lime : C.purple, borderWidth: today ? 3 : 0, borderColor: C.ink } : styles.dayOff]} />
-                <T w={today ? 'heavy' : 'bold'} style={{ fontSize: 11, color: today ? C.ink : C.muted }}>
+                <T w={today ? 'heavy' : 'bold'} style={{ fontSize: TYPE.micro, color: today ? C.ink : C.muted }}>
                   {keyToDate(k).toLocaleDateString('en-US', { weekday: 'narrow' })}
                 </T>
               </View>
             );
           })}
         </View>
-        <T w="semi" style={{ fontSize: 11, color: C.muted, marginTop: 8 }}>
+        <T w="semi" style={{ fontSize: TYPE.micro, color: C.muted, marginTop: 8 }}>
           An active day: your step goal, or 30 minutes of any sport.
         </T>
       </View>
@@ -143,10 +143,10 @@ export default function Quests() {
           return (
             <View key={b.id} style={styles.badge} accessibilityLabel={`${b.name}: ${b.desc}${ok ? '' : ', locked'}`}>
               <View style={[styles.medal, { backgroundColor: ok ? b.color : C.line }]}>{ok ? <BadgeArt b={b} /> : <LockIcon color="#9A9AB0" />}</View>
-              <T w="heavy" style={{ fontSize: 11, textAlign: 'center', color: ok ? C.ink : C.muted }}>
+              <T w="heavy" style={{ fontSize: TYPE.micro, textAlign: 'center', color: ok ? C.ink : C.muted }}>
                 {b.name}
               </T>
-              <T style={{ fontSize: 10, textAlign: 'center', color: C.muted }} numberOfLines={2}>
+              <T style={{ fontSize: TYPE.micro, textAlign: 'center', color: C.muted }} numberOfLines={2}>
                 {b.desc}
               </T>
             </View>
@@ -159,14 +159,14 @@ export default function Quests() {
 }
 
 const styles = StyleSheet.create({
-  level: { backgroundColor: C.purple, borderRadius: 24, padding: 14, flexDirection: 'row', gap: 14, alignItems: 'center' },
-  lvBadge: { width: 62, height: 62, borderRadius: 20, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 26, paddingHorizontal: 14, paddingVertical: 12 },
-  day: { width: 34, height: 34, borderRadius: 17 },
-  dayOff: { borderWidth: 2, borderStyle: 'dashed', borderColor: '#C9C9D6' },
-  quest: { backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 22, paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  qIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  level: { backgroundColor: C.purple, borderRadius: R.md, padding: 14, flexDirection: 'row', gap: 14, alignItems: 'center' },
+  lvBadge: { width: 62, height: 62, borderRadius: R.md, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
+  card: { ...frost, borderRadius: R.lg, paddingHorizontal: 14, paddingVertical: 12 },
+  day: { width: 34, height: 34, borderRadius: R.pill },
+  dayOff: { borderWidth: 2, borderStyle: 'dashed', borderColor: C.dash },
+  quest: { ...frost, borderRadius: R.md, paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  qIcon: { width: 40, height: 40, borderRadius: R.sm, alignItems: 'center', justifyContent: 'center' },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  badge: { width: '23.3%', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 18, paddingVertical: 10, paddingHorizontal: 4 },
-  medal: { width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  badge: { width: '23.3%', alignItems: 'center', gap: 4, ...frost, borderRadius: R.md, paddingVertical: 10, paddingHorizontal: 4 },
+  medal: { width: 52, height: 52, borderRadius: R.md, alignItems: 'center', justifyContent: 'center' },
 });

@@ -5,9 +5,9 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BoltIcon, CloseIcon } from '@/components/icons';
-import { IconTile, RoundButton, T, s } from '@/components/ui';
-import { Glass } from '@/components/glass';
-import { C } from '@/constants/theme';
+import { IconTile, T, s } from '@/components/ui';
+import { Glass, GlassButton } from '@/components/glass';
+import { C, frost, R, TYPE } from '@/constants/theme';
 import { challengeFor, SPORTS, type Sport } from '@/lib/game';
 import { useStroll } from '@/lib/store';
 
@@ -35,10 +35,10 @@ export default function Start() {
 
   const card = (sport: Sport, bg: string, fg: string, sub: string, art: ReactNode) => (
     <Pressable key={sport} accessibilityRole="button" accessibilityLabel={`Start a ${SPORTS[sport].noun}`} onPress={() => go(sport)} style={({ pressed }) => [styles.card, { backgroundColor: bg }, pressed && { transform: [{ scale: 0.97 }] }]}>
-      <T w="heavy" style={{ fontSize: 18, color: fg }}>
+      <T w="heavy" style={{ fontSize: TYPE.heading, color: fg }}>
         {SPORTS[sport].label}
       </T>
-      <T style={{ fontSize: 12, color: sub, maxWidth: 110 }}>{SUB[sport]}</T>
+      <T style={{ fontSize: TYPE.label, color: sub, maxWidth: 110 }}>{SUB[sport]}</T>
       {art}
       {busy === sport ? <ActivityIndicator color={fg} style={{ position: 'absolute', right: 14, top: 14 }} /> : null}
     </Pressable>
@@ -47,15 +47,15 @@ export default function Start() {
   return (
     <View style={{ flex: 1, backgroundColor: 'rgba(30,24,80,.45)' }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Close" style={{ flex: 1 }} onPress={() => router.back()} />
-      <Glass tone="sheet" radius={38} style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
+      <Glass tone="sheet" radius={R.sheet} style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
         <View style={styles.handle} />
         <View style={[s.row, { justifyContent: 'space-between' }]}>
-          <T w="heavy" style={{ fontSize: 24 }}>
+          <T w="heavy" style={{ fontSize: TYPE.stat }}>
             What are we doing?
           </T>
-          <RoundButton label="Close" onPress={() => router.back()} size={40}>
+          <GlassButton label="Close" onPress={() => router.back()} size={40}>
             <CloseIcon size={18} color={C.ink} />
-          </RoundButton>
+          </GlassButton>
         </View>
         <View style={styles.grid}>
           {card(
@@ -79,15 +79,15 @@ export default function Start() {
               <BoltIcon size={20} color={C.purpleDeep} />
             </IconTile>
             <View style={{ flex: 1 }}>
-              <T w="heavy" style={{ fontSize: 14 }}>
+              <T w="heavy" style={{ fontSize: TYPE.body }}>
                 Today’s challenge: {c.title}
               </T>
-              <T w="semi" style={{ fontSize: 12, color: C.muted }}>
+              <T w="semi" style={{ fontSize: TYPE.label, color: C.muted }}>
                 Start a {SPORTS[c.sport as Sport].noun} for it
               </T>
             </View>
             <View style={styles.go}>
-              <T w="heavy" style={{ color: '#fff', fontSize: 12 }}>
+              <T w="heavy" style={{ color: C.white, fontSize: TYPE.label }}>
                 Go
               </T>
             </View>
@@ -99,10 +99,10 @@ export default function Start() {
 }
 
 const styles = StyleSheet.create({
-  sheet: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingHorizontal: 20, paddingTop: 12, gap: 14 },
-  handle: { width: 44, height: 5, borderRadius: 99, backgroundColor: 'rgba(23,23,43,0.18)', alignSelf: 'center', marginBottom: 2 },
+  sheet: { borderBottomLeftRadius: R.xs, borderBottomRightRadius: R.xs, paddingHorizontal: 20, paddingTop: 12, gap: 14 },
+  handle: { width: 44, height: 5, borderRadius: R.pill, backgroundColor: 'rgba(23,23,43,0.18)', alignSelf: 'center', marginBottom: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  card: { width: '47.8%', height: 184, borderRadius: 28, padding: 14, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' },
-  chal: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 24, padding: 12 },
-  go: { backgroundColor: C.ink, borderRadius: 99, paddingHorizontal: 14, paddingVertical: 8 },
+  card: { width: '47.8%', height: 184, borderRadius: R.lg, padding: 14, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' },
+  chal: { flexDirection: 'row', alignItems: 'center', gap: 12, ...frost, borderRadius: R.md, padding: 12 },
+  go: { backgroundColor: C.ink, borderRadius: R.pill, paddingHorizontal: 14, paddingVertical: 8 },
 });

@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BlurredPark, GlassScreen } from '@/components/glass';
+import { BlurredPark, GlassButton, GlassScreen } from '@/components/glass';
 import { CloseIcon } from '@/components/icons';
-import { BigButton, RoundButton, T } from '@/components/ui';
-import { C, F } from '@/constants/theme';
+import { BigButton, T } from '@/components/ui';
+import { C, F, frost, R, TYPE } from '@/constants/theme';
 import { SPORT_LIST, SPORTS, type Sport } from '@/lib/game';
 import { useStroll } from '@/lib/store';
 import { useNow } from '@/lib/use-now';
@@ -47,7 +47,7 @@ export default function PlanScreen() {
 
   const chip = (on: boolean, label: string, onPress: () => void, key: string) => (
     <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} style={[styles.chip, on && { backgroundColor: C.ink }]}>
-      <T w={on ? 'heavy' : 'bold'} style={{ fontSize: 13, color: on ? '#fff' : C.ink }}>
+      <T w={on ? 'heavy' : 'bold'} style={{ fontSize: TYPE.body, color: on ? C.white : C.ink }}>
         {label}
       </T>
     </Pressable>
@@ -57,31 +57,31 @@ export default function PlanScreen() {
     <GlassScreen backdrop={<BlurredPark shift={0.85} />}>
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 24, gap: 16 }} keyboardShouldPersistTaps="handled">
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <T w="heavy" style={{ fontSize: 24 }}>
+        <T w="heavy" style={{ fontSize: TYPE.stat }}>
           Plan a workout
         </T>
-        <RoundButton label="Close" onPress={() => router.back()} size={40}>
+        <GlassButton label="Close" onPress={() => router.back()} size={40}>
           <CloseIcon size={18} color={C.ink} />
-        </RoundButton>
+        </GlassButton>
       </View>
 
       <View style={styles.wrap}>{SPORT_LIST.map((sp) => chip(sp === sport, SPORTS[sp].label, () => setSport(sp), sp))}</View>
 
       <View style={{ gap: 6 }}>
-        <T style={{ fontSize: 13 }}>Name</T>
+        <T style={{ fontSize: TYPE.body }}>Name</T>
         <TextInput value={title} onChangeText={setTitle} placeholder={SUGGEST[sport]} placeholderTextColor="#9A9AB0" maxLength={40} style={styles.input} accessibilityLabel="Workout name" />
       </View>
 
       <View style={{ gap: 6 }}>
-        <T style={{ fontSize: 13 }}>Day</T>
+        <T style={{ fontSize: TYPE.body }}>Day</T>
         <View style={styles.wrap}>{days.map((d) => chip(d.i === day, d.label, () => setDay(d.i), `d${d.i}`))}</View>
       </View>
       <View style={{ gap: 6 }}>
-        <T style={{ fontSize: 13 }}>Time</T>
+        <T style={{ fontSize: TYPE.body }}>Time</T>
         <View style={styles.wrap}>{TIMES.map((t) => chip(t === time, t, () => setTime(t), t))}</View>
       </View>
 
-      <T w="semi" style={{ fontSize: 12, color: past ? C.pink : C.muted }}>
+      <T w="semi" style={{ fontSize: TYPE.label, color: past ? C.pink : C.muted }}>
         {past ? 'That time has already passed today. Pick a later time or another day.' : state.reminders ? 'Stroll will remind you 10 minutes before.' : 'Reminders are off in Profile, so this is saved without a reminder.'}
       </T>
       <BigButton label={saving ? 'Saving…' : 'Save plan'} variant="dark" onPress={save} style={past ? { opacity: 0.4 } : undefined} />
@@ -92,6 +92,6 @@ export default function PlanScreen() {
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 99, paddingHorizontal: 13, paddingVertical: 9 },
-  input: { height: 50, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)', paddingHorizontal: 16, fontFamily: F.bold, fontSize: 15, color: C.ink },
+  chip: { ...frost, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 8 },
+  input: { height: 50, borderRadius: R.md, ...frost, paddingHorizontal: 16, fontFamily: F.bold, fontSize: TYPE.body, color: C.ink },
 });
