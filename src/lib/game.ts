@@ -401,3 +401,17 @@ export function activeBuckets(s: StrollState, period: 'week' | 'month' | 'year')
     });
   return monthlyTotals(s, 'all', 12).map((m, i) => ({ label: m.label.slice(0, 1), mins: m.secs / 60, today: i === 11 }));
 }
+
+// ---- workout labels -------------------------------------------------------------
+export function sessionTitle(x: Session) {
+  const h = new Date(x.start).getHours();
+  const part = h < 12 ? 'Morning' : h < 18 ? 'Afternoon' : 'Evening';
+  return `${part} ${SPORTS[x.sport].noun}`;
+}
+export function sessionLine(x: Session) {
+  const d = new Date(x.start);
+  const day = d.toDateString() === new Date().toDateString() ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+  const time = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  const dist = x.sport === 'swim' ? `${x.laps} laps` : `${(x.meters / 1000).toFixed(2)} km`;
+  return `${day} · ${time} · ${dist} · ${mmss(x.secs)}`;
+}

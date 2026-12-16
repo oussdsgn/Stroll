@@ -1,6 +1,6 @@
 # Stroll
 
-Walking, gamified. Stroll turns daily steps into quests, streaks, XP levels and badges, with an animated walker who walks while you walk and sits down to rest when you stop.
+Walk, run, ride, swim. Every move counts. Stroll is a multi-sport activity tracker with a game layer: daily challenges, quests, streaks, XP levels and badges, plus animated illustrations that move while you do and sit down to rest when you stop.
 
 Built with Expo SDK 58, Expo Router and React Native Reanimated.
 
@@ -8,31 +8,36 @@ Built with Expo SDK 58, Expo Router and React Native Reanimated.
 
 | Screen | What it does |
 | --- | --- |
-| Welcome | Asks your name and for step-counter access |
-| Home | Today's steps, distance and calories over the park scene, daily goal, XP, **Start Walk** |
-| Live walk | The animated walker, live step count, time, km, kcal and goal progress. Pause, or stand still for 10 seconds, and he sits on a rock to rest |
-| Walk complete | Walk totals and the rewards earned: XP, quests, badges, streak, level-ups, with confetti |
-| Activity | Step ring, calories / km / minutes, last 7 days |
-| Quests | Level and XP, this week's streak, 3 daily quests (reset at midnight), a weekly 40 km challenge |
-| Profile | Lifetime stats, 6 badges, settings (name, daily goal, stride length, body weight) |
+| Welcome | Shows the four sports, asks your name, then asks for step counter, location and notification access |
+| Home | Today's daily challenge, stats (steps, calories, heart rate), recent activity with route maps, and a banner while a workout is running |
+| Start (centre button) | Pick Walk, Run, Cycle or Swim, or jump into today's challenge |
+| Live workout | One layout per sport. **Walk**: steps, goal bar and interval coaching for the challenge. **Run**: pace, cadence and splits per km. **Cycle**: speed gauge, average speed and climb. **Swim**: a big **+1 lap** button and pace per 100 m. The animation slows to a rest pose when you pause or stand still |
+| Summary | Route map, the sport's stats and the rewards earned (XP, quests, badges, streak, level-ups), with confetti |
+| Daily challenge | Progress gauge, the rounds of an interval session, and the next two days' challenges |
+| Workout details | Monthly totals per sport, planned workouts, history |
+| Plan a workout | Sport, name, day and time. Stroll sends a reminder 10 minutes before |
+| Activity | Week / month / year active minutes, daily steps, heart rate from Health Connect, all workouts |
+| Quests | Level and XP, streak week, daily and weekly quests, 8 badges |
+| Profile | Lifetime stats, account status, Health Connect, settings (name, goal, reminders, GPS routes, pool length, stride, weight), reset |
 
-### How steps are counted
+### Where the numbers come from
 
-- **Live walks** use the phone's step counter through `Pedometer.watchStepCount` from `expo-sensors` (Core Motion on iOS, the step sensor on Android).
-- **Whole-day history**, so walking without the app open still counts towards goals, streaks and XP:
-  - **iOS** reads the last 7 days from Core Motion with `Pedometer.getStepCountAsync`.
-  - **Android** reads the last 7 days from **Health Connect** (`react-native-health-connect` 5.2, the last release for React Native 0.88). Stroll asks for read access to Steps during onboarding, and Profile › Step history shows the status with a Connect / Manage button. Health Connect only has steps if something records them: the phone itself on Android 14+ (on supported devices), Google Fit, Samsung Health or a watch app.
-  - A day's total is whichever is higher: the phone's count or the steps from walks in Stroll, so nothing is counted twice.
-- **Demo mode**: when no step counter is available (web, a simulator, or access refused), steps are simulated at a calm walking pace (about 100 a minute). The walk screen says so and offers a fast-forward button.
+- **Steps** (walks and runs): the phone's step counter through `expo-sensors` (`Pedometer.watchStepCount`).
+- **Whole-day steps**, so walking without the app open still counts: on iOS, the last 7 days from Core Motion; on Android, from **Health Connect** (`react-native-health-connect` 5.2). A day's total is the higher of the phone's count and Stroll's own workouts, so nothing counts twice.
+- **Routes, distance, speed, climb** (walk, run, cycle): GPS through `expo-location`. It keeps recording with the screen off, using a foreground-service notification on Android and background location on iOS. Fixes that are less accurate than 35 m, or imply more than 108 km/h, are dropped. Turn routes off in Profile to use step-based distance instead.
+- **Heart rate**: read from Health Connect (Android) for the workout's time window, when a watch or band saves it there. iOS has no heart-rate source yet.
+- **Swim laps**: a phone can't track laps in the water, so you tap **+1 lap** at each wall. Distance is laps × the pool length set in Profile (25, 33 or 50 m).
+- **Calories**: MET for the sport × body weight × time (walk 3.5, run 9.8, cycle 7.5, swim 8.0).
+- **Demo mode**: on the web or a simulator, or when access is refused, movement is simulated and the screen says so. A fast-forward button speeds it up.
 
 ### Rules
 
-- 1 XP for every 10 steps, plus 50 XP per daily quest and 200 XP for the weekly challenge.
+- XP: 1 per 10 steps, 25 per km cycled, 2 per swim lap, plus quest and challenge rewards.
 - Levels need 500, 1,500, 3,000, 5,000… XP in total (`250 × L × (L − 1)`).
-- A streak is consecutive days at or above your daily goal.
-- Distance = steps × stride length. Calories ≈ 0.5 kcal per kg of body weight per 1,000 steps.
+- An active day is reaching your step goal or 30 active minutes in any sport. Streaks count consecutive active days.
+- The daily challenge rotates every day: brisk intervals, a 3 km run, a 30 minute walk, a 10 km ride, 20 swim laps, 12,000 steps, or two sports in one day.
 
-All data is stored on the phone with AsyncStorage. Stroll only reads from Health Connect; it never writes to it.
+All data is stored on the phone with AsyncStorage. Stroll only reads from Health Connect; it never writes to it. Google / Apple sign-in and cloud sync are planned for a later version.
 
 ## Run it
 
@@ -41,54 +46,44 @@ npm install
 npx expo start
 ```
 
-- **iPhone**: scan the QR code with the camera to open it in Expo Go. The step counter works there.
-- **Android**: Expo Go includes neither the activity-recognition permission nor Health Connect, so use a development build:
-
-  ```bash
-  npx eas-cli@latest build --profile development --platform android
-  ```
-
-  Install the build on the phone, then run `npx expo start` and open the project from it.
+- **iPhone**: Expo Go works for steps, GPS and reminders.
+- **Android**: Expo Go includes neither the activity-recognition permission nor Health Connect, so use a development build (`npx eas-cli@latest build --profile development --platform android`), install it, then `npx expo start`.
 - **Web**: `npx expo start --web` runs in demo mode.
 
-## Build for the stores
+## Build
 
 ```bash
-npx eas-cli@latest build --profile preview --platform android   # installable APK for testing
+npx eas-cli@latest build --profile preview --platform android   # installable APK
 npx eas-cli@latest build --profile production --platform all    # store builds
-npx eas-cli@latest submit --platform ios                        # App Store / TestFlight
 ```
 
-The bundle id and Android package are `com.oussdsgn.stroll` (`app.json`).
+Or locally, with the Android SDK installed:
 
-Before publishing on Google Play, declare the Health Connect Steps read access in the Play Console (Google reviews it, which can take a week or more), and add a privacy policy screen: Health Connect opens the app with `androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE` when someone taps "privacy policy" in its permission dialog. Installing an APK directly (the `preview` profile) needs neither.
+```bash
+npx expo prebuild --platform android
+cd android && ./gradlew assembleRelease
+```
+
+The bundle id and Android package are `com.oussdsgn.stroll`. Before publishing on Google Play, declare the Health Connect (steps, heart rate) and background location access in the Play Console, and add a privacy policy.
 
 ## Checks
 
 ```bash
-npm run typecheck
-npm run lint
+npx tsc --noEmit
+npx expo lint
 npx expo-doctor
 ```
 
 ## Project layout
 
 ```
-src/app/               screens (Expo Router)
-  (tabs)/              Home, Quests, Activity, Profile + the floating tab bar
-  welcome.tsx          onboarding
-  walk.tsx             live walk
-  done.tsx             walk complete
-src/components/        walk-scene (the animated walker), confetti, icons, shared UI
-src/lib/game.ts        XP, levels, quests, streaks, badges (pure functions)
-src/lib/store.tsx      saved state, step counter and the walk session
-src/lib/health*.ts     Health Connect step history (Android; no-op elsewhere)
-src/constants/         colours and fonts
-assets/images/stroll/  illustrations and the walker's animation layers
+src/app/                 screens (Expo Router)
+  (tabs)/                Home, Activity, Quests, Profile + the floating tab bar
+  welcome.tsx  start.tsx  live.tsx  summary.tsx  challenge.tsx  workout.tsx  plan.tsx
+src/components/          sport-scene (animated art), route-map, charts, ui, icons, confetti
+src/lib/game.ts          sports, XP, levels, streaks, challenges, quests, badges (pure functions)
+src/lib/store.tsx        state, persistence, live workout engine, step and GPS tracking
+src/lib/gps.ts           background location task
+src/lib/health*.ts       Health Connect (Android) and the stub for other platforms
+src/lib/reminders.ts     workout reminders
 ```
-
-### The walker animation
-
-The walker is one illustration cut into three layers (body, back leg, front leg). The legs swing from the hips and the body bobs in time with each step, while a seamless park strip scrolls behind him. When resting, the scene stops and a seated pose fades in with a breathing motion and floating "z"s. See `src/components/walk-scene.tsx`.
-
-Illustrations were generated with Magnific.

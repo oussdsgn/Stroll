@@ -51,7 +51,18 @@ export type Live = {
   stepSource: 'sensor' | 'demo' | 'none';
   gps: GpsState;
   fast: boolean;
+  /** Elapsed active seconds when each whole kilometre was reached. */
+  splits: number[];
 };
+
+/** Records a split each time the distance passes another whole kilometre. */
+function withSplits(s: Live): Live {
+  const km = Math.floor(s.meters / 1000);
+  if (km <= s.splits.length) return s;
+  const splits = s.splits.slice();
+  while (splits.length < km) splits.push(s.secs);
+  return { ...s, splits };
+}
 
 type Ctx = {
   ready: boolean;
@@ -183,13 +194,12 @@ export function StrollProvider({ children }: { children: ReactNode }) {
       lastAlt.current = null;
       hrAll.current = [];
       setLastResult(null);
-      setLive({ sport, start: Date.now(), secs: 0, restSecs: 0, paused: false, idle: false, steps: 0, meters: 0, gpsMeters: 0, laps: 0, climbM: 0, route: [], speed: 0, hr: null, stepSource, gps, fast: false });
+      setLive({ sport, start: Date.now(), secs: 0, restSecs: 0, paused: false, idle: false, steps: 0, meters: 0, gpsMeters: 0, laps: 0, climbM: 0, route: [], speed: 0, hr: null, stepSource, gps, fast: false, splits: [] });
     },
     [live, state.routes, requestStepPermission],
   );
 
   const active = live !== null;
-  const sport = live?.sport;
   const stepSource = live?.stepSource;
 
   // Steps from the phone's step counter (walks and runs).
@@ -299,7 +309,7 @@ export function StrollProvider({ children }: { children: ReactNode }) {
           if (s.gps !== 'on') gpsMeters += dt * mult * d.mps;
           lastMoveAt.current = now;
           const meters = meta.steps && s.gps !== 'on' ? (steps * state.stride) : gpsMeters;
-          return { ...s, steps, gpsMeters, meters, secs: s.secs + dt * mult, idle: false, speed: d.mps };
+          return withSplits({ ...s, steps, gpsMeters, meters, secs: s.secs + dt * mult, idle: false, speed: d.mps });
         }
         const canIdle = s.sport !== 'swim';
         const idle = canIdle && now - lastMoveAt.current > IDLE_MS;
@@ -309,7 +319,7 @@ export function StrollProvider({ children }: { children: ReactNode }) {
             : meta.steps
               ? Math.max(s.gpsMeters, s.gps === 'on' && s.gpsMeters > 0 ? 0 : steps * state.stride)
               : s.gpsMeters;
-        return idle ? { ...s, idle, meters, speed: 0, restSecs: s.restSecs + dt } : { ...s, idle, meters, secs: s.secs + dt };
+        return withSplits(idle ? { ...s, idle, meters, speed: 0, restSecs: s.restSecs + dt } : { ...s, idle, meters, secs: s.secs + dt });
       });
     }, 500);
     return () => clearInterval(id);

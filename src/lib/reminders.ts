@@ -1,5 +1,6 @@
 /** Local notifications for planned workouts. */
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { SPORTS, type Plan } from './game';
@@ -16,7 +17,7 @@ async function ready(): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   try {
     if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Workout reminders', importance: Notifications.AndroidImportance.HIGH });
+      await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Workout reminders', importance: AndroidImportance.HIGH });
     }
     const cur = await Notifications.getPermissionsAsync();
     if (cur.granted) return true;

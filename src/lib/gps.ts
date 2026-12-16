@@ -34,7 +34,9 @@ if (Platform.OS !== 'web') {
 
 export function onFixes(fn: Listener) {
   listeners.add(fn);
-  return () => listeners.delete(fn);
+  return () => {
+    listeners.delete(fn);
+  };
 }
 
 let foregroundSub: Location.LocationSubscription | null = null;
