@@ -15,6 +15,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { C } from '@/constants/theme';
+import { SocialProvider } from '@/lib/social-context';
 import { StrollProvider, useStroll } from '@/lib/store';
 
 SplashScreen.preventAutoHideAsync();
@@ -39,6 +40,8 @@ function Navigator() {
       <Stack.Screen name="challenge" />
       <Stack.Screen name="workout" />
       <Stack.Screen name="plan" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="people/sign-in" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="people/group/new" options={{ presentation: 'modal' }} />
     </Stack>
   );
 }
@@ -47,8 +50,10 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StrollProvider>
-        <StatusBar style="dark" />
-        <Navigator />
+        <SocialProvider>
+          <StatusBar style="dark" />
+          <Navigator />
+        </SocialProvider>
       </StrollProvider>
     </GestureHandlerRootView>
   );

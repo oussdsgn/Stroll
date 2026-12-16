@@ -5,12 +5,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Glass } from '@/components/glass';
-import { ChartIcon, HomeIcon, PlusIcon, TrophyIcon, UserIcon, WalkIcon } from '@/components/icons';
+import { ChartIcon, HomeIcon, PeopleIcon, PlusIcon, TrophyIcon, UserIcon, WalkIcon } from '@/components/icons';
 import { C, G, R, shadow } from '@/constants/theme';
 import { useStroll } from '@/lib/store';
 
-const ICONS = { index: HomeIcon, activity: ChartIcon, quests: TrophyIcon, profile: UserIcon } as const;
-const LABELS = { index: 'Home', activity: 'Activity', quests: 'Quests', profile: 'Profile' } as const;
+const ICONS = { index: HomeIcon, activity: ChartIcon, people: PeopleIcon, quests: TrophyIcon, profile: UserIcon } as const;
+const LABELS = { index: 'Home', activity: 'Activity', people: 'People', quests: 'Quests', profile: 'Profile' } as const;
 
 /** Floating glass capsule: four tabs with a lime "start a workout" button in the middle. */
 function PillBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
@@ -63,6 +63,7 @@ export default function TabsLayout() {
     <Tabs tabBar={(p) => <PillBar {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.haze } }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="activity" />
+      <Tabs.Screen name="people" />
       <Tabs.Screen name="quests" />
       <Tabs.Screen name="profile" />
     </Tabs>
@@ -72,7 +73,7 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 18 },
   bar: { height: 68, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 6, ...shadow },
-  tab: { width: 54, height: 54, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center' },
+  tab: { width: 50, height: 50, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center' },
   tabOn: { backgroundColor: G.frostHi, borderWidth: 1, borderColor: C.white },
-  start: { width: 60, height: 60, alignItems: 'center', justifyContent: 'center' },
+  start: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
 });

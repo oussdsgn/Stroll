@@ -193,3 +193,40 @@ export const ExpandIcon = ({ size = 16, color = C.white }: P) => (
     <Path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" {...stroke(color, 2.4)} />
   </Svg>
 );
+
+// Live together
+export const PeopleIcon = ({ size = 22, color = C.white }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Circle cx={9} cy={8} r={3.5} {...stroke(color, 2.3)} />
+    <Path d="M2.5 20a6.5 6.5 0 0 1 13 0" {...stroke(color, 2.3)} />
+    <Circle cx={17} cy={9} r={2.8} {...stroke(color, 2.3)} />
+    <Path d="M16 14.2a5.5 5.5 0 0 1 6 5.8" {...stroke(color, 2.3)} />
+  </Svg>
+);
+export const ShieldIcon = ({ size = 20, color = C.white }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" {...stroke(color, 2.3)} />
+    <Path d="M9 12l2 2 4-4" {...stroke(color, 2.3)} />
+  </Svg>
+);
+export const UserPlusIcon = ({ size = 20, color = C.white }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Circle cx={10} cy={8} r={4} {...stroke(color, 2.3)} />
+    <Path d="M3 21a7 7 0 0 1 14 0M19 8v6M16 11h6" {...stroke(color, 2.3)} />
+  </Svg>
+);
+export const HandIcon = ({ size = 20, color = C.white }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Path d="M7 11V6a1.5 1.5 0 0 1 3 0v4M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 12V8.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L3.5 15a1.6 1.6 0 0 1 2.6-1.9L7 14" {...stroke(color, 2.1)} />
+  </Svg>
+);
+export const EyeOffIcon = ({ size = 20, color = C.white }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 22 12a17 17 0 0 1-2.6 3.4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6" {...stroke(color, 2.2)} />
+  </Svg>
+);
+export const LinkIcon = ({ size = 20, color = C.white }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" {...stroke(color, 2.3)} />
+  </Svg>
+);

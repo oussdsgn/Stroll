@@ -7,14 +7,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { BlurredPark, Glass, GlassButton, GlassScreen } from '@/components/glass';
-import { ChevronDownIcon, FastIcon, PauseIcon, PlayIcon, PlusIcon, StopIcon } from '@/components/icons';
+import { ChevronDownIcon, FastIcon, HandIcon, PauseIcon, PlayIcon, PlusIcon, StopIcon } from '@/components/icons';
 import { RealMap } from '@/components/real-map';
 import { RouteMap } from '@/components/route-map';
 import { SportScene } from '@/components/sport-scene';
 import { Bar, T } from '@/components/ui';
 import { C, G, R, TYPE } from '@/constants/theme';
 import { challengeFor, fmt, mmss, pace, sessionKcal, speedKmh, SPORTS, stepsOn, swimPace, todayKey } from '@/lib/game';
+import { useSocial } from '@/lib/social-context';
 import { useStroll } from '@/lib/store';
+import { useNow } from '@/lib/use-now';
 
 // Each sport's glass: the sheet tone, text colours, inner tiles and the pause button.
 const THEME = {
@@ -34,6 +36,9 @@ export default function Live() {
   const { state, live, togglePause, toggleFast, addLap, finishWorkout, discardWorkout } = useStroll();
   const [confirm, setConfirm] = useState(false);
   const [bigMap, setBigMap] = useState(false);
+  const { lastCheer } = useSocial();
+  const clock = useNow(1000);
+  const cheer = lastCheer && clock - lastCheer.receivedAt < 8000 ? lastCheer.cheer : null;
   const leaving = useRef(false);
 
   useEffect(() => {
@@ -339,6 +344,14 @@ export default function Live() {
         </Glass>
       ) : null}
 
+      {cheer ? (
+        <View style={[styles.cheerWrap, { top: sheetTop - 64 }]} pointerEvents="none" accessibilityLiveRegion="polite">
+          <Glass tone="lime" radius={R.pill} style={styles.cheer}>
+            <HandIcon size={18} color={C.ink} />
+            <T w="heavy">{cheer.first_name} cheered you on</T>
+          </Glass>
+        </View>
+      ) : null}
       <Glass tone={th.sheet} radius={R.sheet} style={[styles.sheet, { top: sheetTop }]}>
         <ScrollView contentContainerStyle={{ paddingTop: 20, paddingBottom: insets.bottom + 20, paddingHorizontal: 20, gap: 14 }} showsVerticalScrollIndicator={false}>
           {main}
@@ -381,6 +394,8 @@ export default function Live() {
 }
 
 const styles = StyleSheet.create({
+  cheerWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  cheer: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
   stageTop: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   stageRow: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 12 },

@@ -42,6 +42,10 @@ The look is liquid glass over Stroll's park scene: on iOS 26 it uses Apple's Liq
 
 All data is stored on the phone with AsyncStorage. Stroll only reads from Health Connect; it never writes to it. Google / Apple sign-in and cloud sync are planned for a later version.
 
+## Live together
+
+The People tab shows friends live on the map during workouts, anonymous activity in busy areas, and group walks with a shared goal. It needs a Supabase project: see [docs/live-together.md](docs/live-together.md). The privacy rules (only during workouts, start and end of routes hidden, adults only, anonymous areas of 3 or more, friends only by invite) are enforced in the database (`supabase/migrations/`).
+
 ## Design tokens
 
 All visual values live in `src/constants/theme.ts`; screens use these instead of literals:
