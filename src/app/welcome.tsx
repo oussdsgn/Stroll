@@ -1,80 +1,102 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArrowIcon, StepsIcon } from '@/components/icons';
-import { BigButton, Pill, T } from '@/components/ui';
+import { BigButton, T } from '@/components/ui';
 import { C, F } from '@/constants/theme';
 import { useStroll } from '@/lib/store';
+
+function Tile({ v, bg, tag, tagBg, tilt, children }: { v: SharedValue<number>; bg: string; tag: string; tagBg: string; tilt: number; children: ReactNode }) {
+  const a = useAnimatedStyle(() => ({ transform: [{ rotate: `${tilt}deg` }, { translateY: -8 * v.get() }] }));
+  return (
+    <Animated.View style={[styles.tile, { backgroundColor: bg }, a]}>
+      <View style={[styles.tag, { backgroundColor: tagBg }]}>
+        <T w="heavy" style={{ color: '#fff', fontSize: 12 }}>
+          {tag}
+        </T>
+      </View>
+      {children}
+    </Animated.View>
+  );
+}
 
 export default function Welcome() {
   const insets = useSafeAreaInsets();
   const { update, requestStepPermission } = useStroll();
   const [name, setName] = useState('');
-
-  const hop = useSharedValue(0);
+  const v0 = useSharedValue(0);
+  const v1 = useSharedValue(0);
+  const v2 = useSharedValue(0);
+  const v3 = useSharedValue(0);
   useEffect(() => {
-    hop.set(withRepeat(withTiming(1, { duration: 800, easing: Easing.inOut(Easing.sin) }), -1, true));
-  }, [hop]);
-  const hopStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -10 * hop.get() }] }));
+    [v0, v1, v2, v3].forEach((v, i) => v.set(withDelay(i * 350, withRepeat(withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.sin) }), -1, true))));
+  }, [v0, v1, v2, v3]);
 
   const start = async () => {
-    // Ask for step-counter access up front so the first walk counts real steps.
     await requestStepPermission();
-    update((s) => ({ ...s, name: name.trim().slice(0, 20) || 'Walker', onboarded: true }));
+    update((s) => ({ ...s, name: name.trim().slice(0, 20) || 'Athlete', onboarded: true }));
     router.replace('/');
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.cream }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
-        <View style={[styles.top, { height: 400 + insets.top }]}>
-          <View style={[styles.brand, { top: insets.top + 14 }]}>
-            <View style={styles.brandMark}>
-              <StepsIcon size={18} color={C.ink} />
-            </View>
-            <T display style={{ fontSize: 22 }}>
-              Stroll
-            </T>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.purple }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: insets.bottom + 24, paddingHorizontal: 20, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View style={styles.mark}>
+            <StepsIcon size={18} color={C.ink} />
           </View>
-          <Animated.View style={[styles.hero, hopStyle]}>
-            <Image source={require('@/assets/images/stroll/cheer.jpg')} style={{ width: 320, height: 320 }} accessibilityLabel="The Stroll walker jumping for joy" />
-          </Animated.View>
+          <T w="heavy" style={{ color: '#fff', fontSize: 20 }}>
+            Stroll
+          </T>
         </View>
 
-        <View style={styles.body}>
-          <T display style={{ fontSize: 34, lineHeight: 38 }}>
-            Every step is a{'\n'}
-            <T display style={{ fontSize: 34, color: C.green }}>
-              little adventure
-            </T>
+        <View style={styles.grid}>
+          <Tile v={v0} bg={C.lime} tag="Walk" tagBg={C.ink} tilt={-2}>
+            <Image source={require('@/assets/images/stroll/walker-body.webp')} style={{ position: 'absolute', right: 18, bottom: 0, width: 76, height: 138 }} />
+            <Image source={require('@/assets/images/stroll/walker-leg-back.webp')} style={{ position: 'absolute', right: 18, bottom: 0, width: 76, height: 138 }} />
+            <Image source={require('@/assets/images/stroll/walker-leg-front.webp')} style={{ position: 'absolute', right: 18, bottom: 0, width: 76, height: 138 }} />
+          </Tile>
+          <Tile v={v1} bg={C.lavender} tag="Run" tagBg={C.purple} tilt={2}>
+            <Image source={require('@/assets/images/stroll/runner.webp')} contentFit="contain" style={{ position: 'absolute', right: 10, bottom: 6, width: 100, height: 132 }} />
+          </Tile>
+          <Tile v={v2} bg={C.orangeSoft} tag="Cycle" tagBg={C.orange} tilt={2}>
+            <Image source={require('@/assets/images/stroll/cyclist.webp')} contentFit="contain" style={{ position: 'absolute', right: 0, bottom: 6, width: 124, height: 124 }} />
+          </Tile>
+          <Tile v={v3} bg={C.skySoft} tag="Swim" tagBg={C.sky} tilt={-2}>
+            <Image source={require('@/assets/images/stroll/swimmer.webp')} contentFit="contain" style={{ position: 'absolute', right: -8, bottom: 22, width: 160, height: 82 }} />
+          </Tile>
+        </View>
+
+        <View style={{ gap: 8, marginTop: 4 }}>
+          <T w="heavy" style={{ color: '#fff', fontSize: 28, lineHeight: 32, textAlign: 'center' }}>
+            Walk, run, ride, swim.{'\n'}Every move counts.
           </T>
-          <T style={{ fontSize: 15, lineHeight: 22, color: C.muted }}>Finish daily quests, keep your streak going and unlock badges just by walking.</T>
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-            <Pill label="Daily quests" bg={C.sunBg} color={C.sunInk} />
-            <Pill label="Streaks" bg={C.orangeBg} color={C.orangeInk} />
-            <Pill label="Badges" bg={C.blueBg} color={C.blueInk} />
-          </View>
-          <View>
-            <T style={{ fontFamily: F.bodyBlack, fontSize: 13, marginBottom: 6 }}>What should we call you?</T>
-            <TextInput
-              value={name}
-              onChangeText={setName}
-              placeholder="Your first name"
-              placeholderTextColor="#8A9B8E"
-              maxLength={20}
-              autoComplete="given-name"
-              returnKeyType="go"
-              onSubmitEditing={start}
-              style={styles.input}
-              accessibilityLabel="Your first name"
-            />
-          </View>
-          <BigButton label="Get started" onPress={start} icon={<ArrowIcon />} />
-          <T style={{ fontSize: 12, color: C.muted, textAlign: 'center' }}>Stroll will ask to use your phone’s step counter so your walks count.</T>
+          <T w="semi" style={{ color: C.lavender, fontSize: 14, lineHeight: 21, textAlign: 'center' }}>
+            One app for every sport, with daily challenges, streaks and badges.
+          </T>
+        </View>
+
+        <View style={{ gap: 10, marginTop: 4 }}>
+          <TextInput
+            value={name}
+            onChangeText={setName}
+            placeholder="What should we call you?"
+            placeholderTextColor="#C9C1FF"
+            maxLength={20}
+            autoComplete="given-name"
+            returnKeyType="go"
+            onSubmitEditing={start}
+            accessibilityLabel="Your first name"
+            style={styles.input}
+          />
+          <BigButton label="Get started" onPress={start} icon={<ArrowIcon color={C.ink} />} />
+          <T w="semi" style={{ color: C.lavender, fontSize: 12, textAlign: 'center', lineHeight: 17 }}>
+            Stroll will ask for your step counter, location (for routes) and Health Connect (steps and heart rate).
+          </T>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -82,10 +104,9 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
-  top: { backgroundColor: C.leaf, borderBottomLeftRadius: 70, borderBottomRightRadius: 70, overflow: 'hidden', alignItems: 'center', justifyContent: 'flex-end' },
-  brand: { position: 'absolute', left: 20, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  brandMark: { width: 30, height: 30, borderRadius: 10, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  hero: { marginBottom: -6 },
-  body: { paddingHorizontal: 20, paddingTop: 22, gap: 14 },
-  input: { height: 52, borderRadius: 16, borderWidth: 2, borderColor: '#D3E5C7', backgroundColor: '#fff', paddingHorizontal: 16, fontFamily: F.bodyBold, fontSize: 16, color: C.ink },
+  mark: { width: 32, height: 32, borderRadius: 11, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 6 },
+  tile: { width: '47.5%', height: 168, borderRadius: 28, overflow: 'hidden' },
+  tag: { position: 'absolute', left: 12, top: 12, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5, zIndex: 2 },
+  input: { height: 54, borderRadius: 99, backgroundColor: 'rgba(255,255,255,.16)', paddingHorizontal: 20, fontFamily: F.bold, fontSize: 15, color: '#fff' },
 });

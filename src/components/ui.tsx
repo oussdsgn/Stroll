@@ -1,12 +1,15 @@
 import { useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming, Easing } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { C, F, shadow } from '@/constants/theme';
+import type { Sport } from '@/lib/game';
 
-/** Text in the app's body face. Pass `display` for the rounded heading face. */
-export function T({ display, style, ...rest }: TextProps & { display?: boolean; style?: StyleProp<TextStyle> }) {
-  return <Text {...rest} style={[{ fontFamily: display ? F.display : F.body, color: C.ink }, style]} />;
+import { BikeIcon, RunIcon, SwimIcon, WalkIcon } from './icons';
+
+/** Text in Plus Jakarta Sans. `w` picks the weight. */
+export function T({ w = 'bold', style, ...rest }: TextProps & { w?: keyof typeof F; style?: StyleProp<TextStyle> }) {
+  return <Text {...rest} style={[{ fontFamily: F[w], color: C.ink }, style]} />;
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
@@ -14,72 +17,106 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 }
 
 /** Progress bar that eases to its value. */
-export function Bar({ pct, color = C.green, track = C.line, height = 9 }: { pct: number; color?: string; track?: string; height?: number }) {
+export function Bar({ pct, color = C.purple, track = C.line, height = 8, style }: { pct: number; color?: string; track?: string; height?: number; style?: StyleProp<ViewStyle> }) {
   const w = useSharedValue(0);
   useEffect(() => {
     w.set(withTiming(Math.max(0, Math.min(100, pct)), { duration: 700, easing: Easing.out(Easing.cubic) }));
   }, [pct, w]);
   const fill = useAnimatedStyle(() => ({ width: `${w.get()}%` }));
   return (
-    <View style={{ height, borderRadius: 99, backgroundColor: track, overflow: 'hidden', marginTop: 7 }}>
+    <View style={[{ height, borderRadius: 99, backgroundColor: track, overflow: 'hidden', marginTop: 6 }, style]}>
       <Animated.View style={[{ height: '100%', borderRadius: 99, backgroundColor: color }, fill]} />
     </View>
   );
 }
 
-export function Pill({ label, bg, color }: { label: string; bg: string; color: string }) {
+/** The segmented "tick" progress bar from the references. */
+export function TickBar({ pct, n = 25, height = 28, color = C.purple, tip = C.lime, track = C.line2 }: { pct: number; n?: number; height?: number; color?: string; tip?: string; track?: string }) {
+  const filled = Math.round((Math.max(0, Math.min(100, pct)) / 100) * n);
   return (
-    <View style={{ backgroundColor: bg, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5 }}>
-      <T style={{ color, fontFamily: F.bodyBlack, fontSize: 12 }}>{label}</T>
+    <View style={{ flexDirection: 'row', gap: 3, height }} accessibilityLabel={`${Math.round(pct)} percent`}>
+      {Array.from({ length: n }, (_, i) => (
+        <View key={i} style={{ flex: 1, borderRadius: 4, backgroundColor: i < filled - 1 ? color : i === filled - 1 ? tip : track }} />
+      ))}
     </View>
   );
 }
 
-export function IconTile({ bg, children, size = 42 }: { bg: string; children: ReactNode; size?: number }) {
-  return <View style={{ width: size, height: size, borderRadius: 14, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>{children}</View>;
-}
-
-/** The chunky green call-to-action button from the mockups. */
-export function BigButton({ label, onPress, icon, ghost }: { label: string; onPress: () => void; icon?: ReactNode; ghost?: boolean }) {
+export function Pill({ label, bg, color, style }: { label: string; bg: string; color: string; style?: StyleProp<ViewStyle> }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.btn, ghost && s.btnGhost, pressed && { transform: [{ translateY: 3 }] }]}>
-      <T display style={{ fontSize: 20, color: ghost ? C.ink : '#fff' }}>
+    <View style={[{ backgroundColor: bg, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5, alignSelf: 'flex-start' }, style]}>
+      <T w="heavy" style={{ color, fontSize: 12 }}>
         {label}
       </T>
-      {icon}
+    </View>
+  );
+}
+
+export function IconTile({ bg, children, size = 40, radius = 14 }: { bg: string; children: ReactNode; size?: number; radius?: number }) {
+  return <View style={{ width: size, height: size, borderRadius: radius, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>{children}</View>;
+}
+
+/** Round icon button (back, close, settings…). */
+export function RoundButton({ label, onPress, children, bg = '#fff', size = 44 }: { label: string; onPress: () => void; children: ReactNode; bg?: string; size?: number }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.7 }]}>
+      {children}
     </Pressable>
   );
 }
 
-export function SectionHead({ title, right }: { title: string; right?: string }) {
+export function BigButton({ label, onPress, icon, variant = 'lime', style }: { label: string; onPress: () => void; icon?: ReactNode; variant?: 'lime' | 'dark' | 'purple' | 'white'; style?: StyleProp<ViewStyle> }) {
+  const bg = { lime: C.lime, dark: C.ink, purple: C.purple, white: '#fff' }[variant];
+  const fg = variant === 'lime' || variant === 'white' ? C.ink : '#fff';
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginHorizontal: 6, marginTop: 6 }}>
-      <T display style={{ fontSize: 20 }}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.btn, { backgroundColor: bg }, pressed && { transform: [{ scale: 0.98 }] }, style]}>
+      {icon}
+      <T w="heavy" style={{ fontSize: 16, color: fg }}>
+        {label}
+      </T>
+    </Pressable>
+  );
+}
+
+export function SectionHead({ title, right, onRight }: { title: string; right?: string; onRight?: () => void }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <T w="heavy" style={{ fontSize: 17 }}>
         {title}
       </T>
-      {right ? <T style={s.small}>{right}</T> : null}
+      {right ? (
+        onRight ? (
+          <Pressable accessibilityRole="button" onPress={onRight} hitSlop={10}>
+            <T style={{ fontSize: 13, color: C.muted }}>{right}</T>
+          </Pressable>
+        ) : (
+          <T style={{ fontSize: 12, color: C.muted }}>{right}</T>
+        )
+      ) : null}
     </View>
+  );
+}
+
+export function SportIcon({ sport, size = 20, color = '#fff' }: { sport: Sport; size?: number; color?: string }) {
+  if (sport === 'run') return <RunIcon size={size} color={color} />;
+  if (sport === 'cycle') return <BikeIcon size={size} color={color} />;
+  if (sport === 'swim') return <SwimIcon size={size} color={color} />;
+  return <WalkIcon size={size} color={color} />;
+}
+
+export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value }} onPress={() => onChange(!value)} hitSlop={8} style={[s.toggle, { backgroundColor: value ? C.purple : C.line2 }]}>
+      <View style={[s.knob, { alignSelf: value ? 'flex-end' : 'flex-start' }]} />
+    </Pressable>
   );
 }
 
 export const s = StyleSheet.create({
   card: { backgroundColor: C.card, borderRadius: 22, paddingHorizontal: 14, paddingVertical: 12, ...shadow },
-  small: { fontSize: 12, color: C.muted, fontFamily: F.body },
+  small: { fontSize: 12, color: C.muted, fontFamily: F.bold },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  btn: {
-    height: 58,
-    borderRadius: 999,
-    backgroundColor: C.green,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    shadowColor: C.deep,
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 4,
-    borderBottomWidth: 0,
-  },
-  btnGhost: { backgroundColor: '#fff', borderWidth: 2, borderColor: '#CFE3C3', shadowOpacity: 0, elevation: 0 },
+  btn: { height: 56, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  toggle: { width: 46, height: 28, borderRadius: 99, padding: 3, justifyContent: 'center' },
+  knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#fff' },
 });

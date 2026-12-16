@@ -1,7 +1,7 @@
 /**
- * Android step history from Health Connect.
- * Health Connect holds the steps that the phone (Android 14+ on supported devices), Google Fit,
- * Samsung Health, a watch and similar apps record, so walking without Stroll open still counts.
+ * Android history from Health Connect: daily step totals and heart rate.
+ * Health Connect holds what the phone (Android 14+ on supported devices), Google Fit,
+ * Samsung Health, a watch and similar apps record, so activity outside Stroll still counts.
  */
 import {
   aggregateRecord,
@@ -9,18 +9,27 @@ import {
   getSdkStatus,
   initialize,
   openHealthConnectSettings,
+  readRecords,
   requestPermission,
   SdkAvailabilityStatus,
 } from 'react-native-health-connect';
 
-import type { HealthStatus } from './health';
+import type { HealthStatus, HrSample } from './health';
 
-const STEPS = { accessType: 'read', recordType: 'Steps' } as const;
+const PERMS = [
+  { accessType: 'read', recordType: 'Steps' },
+  { accessType: 'read', recordType: 'HeartRate' },
+] as const;
 
 let initialized = false;
 async function ensureInit(): Promise<boolean> {
   if (!initialized) initialized = await initialize();
   return initialized;
+}
+
+async function granted(recordType: 'Steps' | 'HeartRate'): Promise<boolean> {
+  const list = await getGrantedPermissions();
+  return list.some((p) => p.recordType === recordType && p.accessType === 'read');
 }
 
 export async function healthStatus(): Promise<HealthStatus> {
@@ -29,19 +38,18 @@ export async function healthStatus(): Promise<HealthStatus> {
     if (sdk === SdkAvailabilityStatus.SDK_UNAVAILABLE) return 'unavailable';
     if (sdk === SdkAvailabilityStatus.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) return 'needs-update';
     if (!(await ensureInit())) return 'unavailable';
-    const granted = await getGrantedPermissions();
-    return granted.some((p) => p.recordType === 'Steps' && p.accessType === 'read') ? 'granted' : 'not-granted';
+    return (await granted('Steps')) ? 'granted' : 'not-granted';
   } catch {
     return 'unavailable';
   }
 }
 
-/** Shows Health Connect's own permission screen for reading steps. */
+/** Shows Health Connect's permission screen for reading steps and heart rate. */
 export async function requestHealthSteps(): Promise<boolean> {
   try {
     if ((await getSdkStatus()) !== SdkAvailabilityStatus.SDK_AVAILABLE || !(await ensureInit())) return false;
-    const granted = await requestPermission([STEPS]);
-    return granted.some((p) => p.recordType === 'Steps' && p.accessType === 'read');
+    const got = await requestPermission([...PERMS]);
+    return got.some((p) => p.recordType === 'Steps' && p.accessType === 'read');
   } catch {
     return false;
   }
@@ -63,6 +71,21 @@ export async function readHealthSteps(dayKeys: string[]): Promise<Record<string,
     } catch {}
   }
   return out;
+}
+
+/** Heart-rate samples between two times, oldest first (empty without a watch or permission). */
+export async function readHeartRate(from: number, to: number = Date.now()): Promise<HrSample[]> {
+  try {
+    if (!(await ensureInit()) || !(await granted('HeartRate'))) return [];
+    const r = await readRecords('HeartRate', {
+      timeRangeFilter: { operator: 'between', startTime: new Date(from).toISOString(), endTime: new Date(to).toISOString() },
+      ascendingOrder: true,
+      pageSize: 500,
+    });
+    return r.records.flatMap((rec) => rec.samples.map((x) => ({ t: new Date(x.time).getTime(), bpm: x.beatsPerMinute })));
+  } catch {
+    return [];
+  }
 }
 
 export const openHealthSettings = () => openHealthConnectSettings();

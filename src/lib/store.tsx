@@ -3,29 +3,53 @@ import { Pedometer } from 'expo-sensors';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
 
-import { readHealthSteps, requestHealthSteps } from './health';
-import { applyWalk, blankState, dayKey, lastDays, settleQuests, type StrollState, type WalkResult } from './game';
+import {
+  applySession,
+  lastDays,
+  migrate,
+  sessionKcal,
+  settleQuests,
+  SPORTS,
+  type Plan,
+  type Session,
+  type Sport,
+  type StrollState,
+  type WorkoutResult,
+} from './game';
+import { downsample, haversine, onFixes, startRoute, stopRoute, type Fix, type GpsState } from './gps';
+import { readHealthSteps, readHeartRate, requestHealthSteps } from './health';
+import { cancelReminder, scheduleReminder } from './reminders';
 
 const KEY = 'stroll-state-v1';
-/** Steps per second at an easy walking pace (~100 a minute), used only in demo mode. */
-export const DEMO_CADENCE = 1.68;
-/** With a real step sensor, this long without a new step means the walker is resting. */
-const IDLE_AFTER_MS = 10_000;
 
-export type StepSource = 'sensor' | 'demo';
+/** Demo-mode speeds when the phone gives no steps or GPS (web, simulator, access refused). */
+const DEMO: Record<Sport, { steps: number; mps: number }> = {
+  walk: { steps: 1.68, mps: 1.3 },
+  run: { steps: 2.7, mps: 2.9 },
+  cycle: { steps: 0, mps: 6.5 },
+  swim: { steps: 0, mps: 0 },
+};
+/** Without new steps or movement for this long, the athlete is shown resting. */
+const IDLE_MS = 12_000;
 
-export type Session = {
-  source: StepSource;
-  steps: number;
-  /** Active walking seconds. */
+export type Live = {
+  sport: Sport;
+  start: number;
   secs: number;
-  /** Seconds spent resting (paused or standing still). */
   restSecs: number;
-  /** The walker tapped Pause. Steps are not counted while paused. */
   paused: boolean;
-  /** No steps for a while: shown as resting, steps still count when they resume. */
   idle: boolean;
-  /** Demo mode only: simulate 12× faster. */
+  steps: number;
+  meters: number;
+  gpsMeters: number;
+  laps: number;
+  climbM: number;
+  route: [number, number][];
+  /** Current speed from GPS in m/s. */
+  speed: number;
+  hr: number | null;
+  stepSource: 'sensor' | 'demo' | 'none';
+  gps: GpsState;
   fast: boolean;
 };
 
@@ -33,50 +57,47 @@ type Ctx = {
   ready: boolean;
   state: StrollState;
   update: (fn: (s: StrollState) => StrollState) => void;
-  session: Session | null;
-  startWalk: () => Promise<void>;
+  live: Live | null;
+  startWorkout: (sport: Sport) => Promise<void>;
   togglePause: () => void;
   toggleFast: () => void;
-  finishWalk: () => WalkResult | null;
-  discardWalk: () => void;
-  lastResult: WalkResult | null;
-  clearResult: () => void;
+  addLap: (n?: number) => void;
+  finishWorkout: () => WorkoutResult | null;
+  discardWorkout: () => void;
+  lastResult: WorkoutResult | null;
   requestStepPermission: () => Promise<boolean>;
-  /** Re-reads the phone's step history (iOS Pedometer / Android Health Connect). */
   refreshHistory: () => Promise<void>;
+  addPlan: (p: Omit<Plan, 'id' | 'notifId'>) => Promise<void>;
+  removePlan: (id: string) => void;
 };
 
 const StoreContext = createContext<Ctx | null>(null);
-
 export function useStroll(): Ctx {
   const ctx = useContext(StoreContext);
   if (!ctx) throw new Error('useStroll must be used inside <StrollProvider>');
   return ctx;
 }
 
-async function sensorReady(): Promise<boolean> {
+async function stepSensorReady(): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   try {
-    if (!(await Pedometer.isAvailableAsync())) return false;
-    const p = await Pedometer.getPermissionsAsync();
-    return p.granted;
+    return (await Pedometer.isAvailableAsync()) && (await Pedometer.getPermissionsAsync()).granted;
   } catch {
     return false;
   }
 }
+const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
 export function StrollProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
-  const [state, setState] = useState<StrollState>(blankState);
-  const [session, setSession] = useState<Session | null>(null);
-  const [lastResult, setLastResult] = useState<WalkResult | null>(null);
+  const [state, setState] = useState<StrollState>(() => migrate(null));
+  const [live, setLive] = useState<Live | null>(null);
+  const [lastResult, setLastResult] = useState<WorkoutResult | null>(null);
 
   // ---- persistence -------------------------------------------------------
   useEffect(() => {
     AsyncStorage.getItem(KEY)
-      .then((raw) => {
-        if (raw) setState({ ...blankState(), ...JSON.parse(raw) });
-      })
+      .then((raw) => setState(migrate(raw ? JSON.parse(raw) : null)))
       .catch(() => {})
       .finally(() => setReady(true));
   }, []);
@@ -85,16 +106,14 @@ export function StrollProvider({ children }: { children: ReactNode }) {
     const t = setTimeout(() => AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {}), 300);
     return () => clearTimeout(t);
   }, [state, ready]);
-
   const update = useCallback((fn: (s: StrollState) => StrollState) => setState(fn), []);
 
-  // ---- the phone's own step history for the last 7 days --------------------
-  // iOS: Core Motion via the Pedometer. Android: Health Connect (when the user allowed it).
+  // ---- the phone's step history (iOS Pedometer / Android Health Connect) ----
   const syncHistory = useCallback(async () => {
     const days = lastDays(7);
     let counts: Record<string, number> = {};
     if (Platform.OS === 'ios') {
-      if (!(await sensorReady())) return;
+      if (!(await stepSensorReady())) return;
       for (const k of days) {
         const start = new Date(`${k}T00:00:00`);
         const end = new Date(Math.min(start.getTime() + 86_400_000, Date.now()));
@@ -117,7 +136,6 @@ export function StrollProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     if (!ready) return;
-    // Deferred so the read happens after this render settles.
     const first = setTimeout(syncHistory, 0);
     const sub = AppState.addEventListener('change', (s) => s === 'active' && syncHistory());
     return () => {
@@ -131,7 +149,6 @@ export function StrollProvider({ children }: { children: ReactNode }) {
     try {
       if (!(await Pedometer.isAvailableAsync())) return false;
       const r = await Pedometer.requestPermissionsAsync();
-      // Android: also offer Health Connect, so steps walked outside the app count too.
       if (Platform.OS === 'android') await requestHealthSteps();
       if (r.granted) syncHistory();
       return r.granted;
@@ -140,110 +157,258 @@ export function StrollProvider({ children }: { children: ReactNode }) {
     }
   }, [syncHistory]);
 
-  // ---- walk session engine ----------------------------------------------
-  const lastStepAt = useRef(0);
+  // ---- workout engine ----------------------------------------------------------
+  const lastMoveAt = useRef(0);
   const lastRaw = useRef(0);
   const lastTick = useRef(0);
   const carry = useRef(0);
+  const lastFix = useRef<Fix | null>(null);
+  const lastAlt = useRef<number | null>(null);
+  const hrAll = useRef<number[]>([]);
 
-  const startWalk = useCallback(async () => {
-    if (session) return;
-    let source: StepSource = 'demo';
-    if (await sensorReady()) source = 'sensor';
-    else if (await requestStepPermission()) source = 'sensor';
-    lastStepAt.current = Date.now();
-    lastRaw.current = 0;
-    lastTick.current = Date.now();
-    carry.current = 0;
-    setLastResult(null);
-    setSession({ source, steps: 0, secs: 0, restSecs: 0, paused: false, idle: false, fast: false });
-  }, [session, requestStepPermission]);
+  const startWorkout = useCallback(
+    async (sport: Sport) => {
+      if (live) return;
+      const meta = SPORTS[sport];
+      let stepSource: Live['stepSource'] = 'none';
+      if (meta.steps) stepSource = (await stepSensorReady()) || (await requestStepPermission()) ? 'sensor' : 'demo';
+      let gps: GpsState = 'off';
+      if (meta.gps && state.routes) gps = await startRoute(`Stroll is recording your ${meta.noun}`);
+      if (!meta.steps && meta.gps && gps !== 'on') stepSource = 'demo'; // a ride with no GPS: simulate distance
+      lastMoveAt.current = Date.now();
+      lastRaw.current = 0;
+      lastTick.current = Date.now();
+      carry.current = 0;
+      lastFix.current = null;
+      lastAlt.current = null;
+      hrAll.current = [];
+      setLastResult(null);
+      setLive({ sport, start: Date.now(), secs: 0, restSecs: 0, paused: false, idle: false, steps: 0, meters: 0, gpsMeters: 0, laps: 0, climbM: 0, route: [], speed: 0, hr: null, stepSource, gps, fast: false });
+    },
+    [live, state.routes, requestStepPermission],
+  );
 
-  const active = session !== null;
-  const source = session?.source;
+  const active = live !== null;
+  const sport = live?.sport;
+  const stepSource = live?.stepSource;
 
-  // Real steps from the phone's step counter.
+  // Steps from the phone's step counter (walks and runs).
   useEffect(() => {
-    if (!active || source !== 'sensor') return;
+    if (!active || stepSource !== 'sensor') return;
     const sub = Pedometer.watchStepCount((r) => {
       const delta = Math.max(0, r.steps - lastRaw.current);
       lastRaw.current = r.steps;
       if (!delta) return;
-      setSession((s) => {
+      setLive((s) => {
         if (!s || s.paused) return s;
-        lastStepAt.current = Date.now();
+        lastMoveAt.current = Date.now();
         return { ...s, steps: s.steps + delta, idle: false };
       });
     });
     return () => sub.remove();
-  }, [active, source]);
+  }, [active, stepSource]);
 
-  // Clock: active time, rest time, idle detection, and demo steps.
+  // GPS fixes: distance, speed, climb and the route.
+  useEffect(() => {
+    if (!active) return;
+    return onFixes((fixes) => {
+      setLive((s) => {
+        if (!s || s.paused) return s;
+        let { gpsMeters, climbM } = s;
+        let speed = s.speed;
+        const route = s.route.slice();
+        for (const f of fixes) {
+          if (f.acc > 35) continue;
+          const prev = lastFix.current;
+          if (prev) {
+            const d = haversine(prev, f);
+            const dt = Math.max(1, (f.t - prev.t) / 1000);
+            if (d / dt > 30) continue; // a GPS jump, not real movement
+            if (d >= 2) {
+              gpsMeters += d;
+              speed = f.speed != null && f.speed >= 0 ? f.speed : d / dt;
+              if (speed > 0.6) lastMoveAt.current = Date.now();
+            }
+          }
+          if (f.alt != null) {
+            if (lastAlt.current != null && f.alt - lastAlt.current > 2) climbM += f.alt - lastAlt.current;
+            if (lastAlt.current == null || Math.abs(f.alt - lastAlt.current) > 2) lastAlt.current = f.alt;
+          }
+          lastFix.current = f;
+          route.push([f.lat, f.lon]);
+        }
+        return { ...s, gpsMeters, climbM, speed, route: route.length > 1200 ? downsample(route, 800) : route };
+      });
+    });
+  }, [active]);
+
+  // Heart rate from Health Connect (Android, with a watch), every 30 seconds.
+  useEffect(() => {
+    if (!active || !live) return;
+    const from = live.start;
+    const poll = async () => {
+      const samples = await readHeartRate(from);
+      if (!samples.length) return;
+      hrAll.current = samples.map((x) => x.bpm);
+      setLive((s) => (s ? { ...s, hr: samples[samples.length - 1].bpm } : s));
+    };
+    const id = setInterval(poll, 30_000);
+    const first = setTimeout(poll, 5_000);
+    return () => {
+      clearInterval(id);
+      clearTimeout(first);
+    };
+    // live.start is fixed for the life of a workout
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active]);
+
+  // iOS: steps walked while the app was in the background count too.
+  useEffect(() => {
+    if (!active || stepSource !== 'sensor' || Platform.OS !== 'ios' || !live) return;
+    const from = new Date(live.start);
+    const sub = AppState.addEventListener('change', async (st) => {
+      if (st !== 'active') return;
+      try {
+        const r = await Pedometer.getStepCountAsync(from, new Date());
+        setLive((s) => (s && r.steps > s.steps ? { ...s, steps: r.steps } : s));
+      } catch {}
+    });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, stepSource]);
+
+  // Clock: time, rest, idle detection, distance and demo simulation.
   useEffect(() => {
     if (!active) return;
     const id = setInterval(() => {
       const now = Date.now();
-      const dt = Math.min(1, (now - lastTick.current) / 1000);
+      const dt = Math.min(2, (now - lastTick.current) / 1000);
       lastTick.current = now;
-      setSession((s) => {
+      setLive((s) => {
         if (!s) return s;
         if (s.paused) return { ...s, restSecs: s.restSecs + dt };
-        if (s.source === 'sensor') {
-          const idle = now - lastStepAt.current > IDLE_AFTER_MS;
-          return idle ? { ...s, idle: true, restSecs: s.restSecs + dt } : { ...s, idle: false, secs: s.secs + dt };
+        const meta = SPORTS[s.sport];
+        let { steps, gpsMeters } = s;
+        if (s.stepSource === 'demo' || (s.sport === 'cycle' && s.gps !== 'on')) {
+          const mult = s.fast ? 12 : 1;
+          const d = DEMO[s.sport];
+          carry.current += dt * mult * d.steps * (0.93 + Math.random() * 0.14);
+          const add = Math.floor(carry.current);
+          carry.current -= add;
+          steps += add;
+          if (s.gps !== 'on') gpsMeters += dt * mult * d.mps;
+          lastMoveAt.current = now;
+          const meters = meta.steps && s.gps !== 'on' ? (steps * state.stride) : gpsMeters;
+          return { ...s, steps, gpsMeters, meters, secs: s.secs + dt * mult, idle: false, speed: d.mps };
         }
-        const mult = s.fast ? 12 : 1;
-        carry.current += dt * mult * DEMO_CADENCE * (0.93 + Math.random() * 0.14);
-        const add = Math.floor(carry.current);
-        carry.current -= add;
-        return { ...s, steps: s.steps + add, secs: s.secs + dt * mult };
+        const canIdle = s.sport !== 'swim';
+        const idle = canIdle && now - lastMoveAt.current > IDLE_MS;
+        const meters =
+          s.sport === 'swim'
+            ? s.meters
+            : meta.steps
+              ? Math.max(s.gpsMeters, s.gps === 'on' && s.gpsMeters > 0 ? 0 : steps * state.stride)
+              : s.gpsMeters;
+        return idle ? { ...s, idle, meters, speed: 0, restSecs: s.restSecs + dt } : { ...s, idle, meters, secs: s.secs + dt };
       });
-    }, 250);
+    }, 500);
     return () => clearInterval(id);
-  }, [active]);
+  }, [active, state.stride]);
 
   const togglePause = useCallback(() => {
-    setSession((s) => {
+    setLive((s) => {
       if (!s) return s;
-      if (s.paused) lastStepAt.current = Date.now();
+      if (s.paused) {
+        lastMoveAt.current = Date.now();
+        lastFix.current = null;
+      }
       return { ...s, paused: !s.paused, idle: false };
     });
   }, []);
-  const toggleFast = useCallback(() => setSession((s) => (s ? { ...s, fast: !s.fast } : s)), []);
-  const discardWalk = useCallback(() => setSession(null), []);
+  const toggleFast = useCallback(() => setLive((s) => (s ? { ...s, fast: !s.fast } : s)), []);
+  const addLap = useCallback(
+    (n = 1) =>
+      setLive((s) => {
+        if (!s || s.sport !== 'swim') return s;
+        const laps = Math.max(0, s.laps + n);
+        return { ...s, laps, meters: laps * state.poolM };
+      }),
+    [state.poolM],
+  );
+  const discardWorkout = useCallback(() => {
+    stopRoute();
+    setLive(null);
+  }, []);
 
-  const finishWalk = useCallback((): WalkResult | null => {
-    if (!session || session.steps === 0) {
-      setSession(null);
+  const finishWorkout = useCallback((): WorkoutResult | null => {
+    stopRoute();
+    if (!live) return null;
+    const s = live;
+    const moved = s.steps > 0 || s.meters > 20 || s.laps > 0 || s.secs > 60;
+    if (!moved) {
+      setLive(null);
       return null;
     }
-    const { next, result } = applyWalk(state, session.steps, session.secs);
+    const hr = hrAll.current;
+    const session: Session = {
+      id: uid(),
+      sport: s.sport,
+      start: s.start,
+      end: Date.now(),
+      secs: Math.round(s.secs),
+      steps: s.steps,
+      meters: Math.round(s.meters),
+      laps: s.laps,
+      poolM: state.poolM,
+      route: downsample(s.route, 400).map(([a, b]) => [Math.round(a * 1e6) / 1e6, Math.round(b * 1e6) / 1e6]),
+      avgHr: hr.length ? Math.round(hr.reduce((a, b) => a + b, 0) / hr.length) : undefined,
+      maxHr: hr.length ? Math.max(...hr) : undefined,
+      kcal: Math.round(sessionKcal(state, s.sport, s.secs)),
+      climbM: Math.round(s.climbM),
+    };
+    const { next, result } = applySession(state, session);
     setState(next);
-    setSession(null);
+    setLive(null);
     setLastResult(result);
     return result;
-  }, [session, state]);
+  }, [live, state]);
+
+  // ---- plans & reminders -------------------------------------------------------------
+  const addPlan = useCallback(
+    async (p: Omit<Plan, 'id' | 'notifId'>) => {
+      const plan: Plan = { ...p, id: uid() };
+      if (state.reminders) plan.notifId = await scheduleReminder(plan);
+      setState((prev) => ({ ...prev, plans: [...prev.plans, plan].sort((a, b) => a.at - b.at) }));
+    },
+    [state.reminders],
+  );
+  const removePlan = useCallback((id: string) => {
+    setState((prev) => {
+      const p = prev.plans.find((x) => x.id === id);
+      cancelReminder(p?.notifId);
+      return { ...prev, plans: prev.plans.filter((x) => x.id !== id) };
+    });
+  }, []);
 
   const value = useMemo<Ctx>(
     () => ({
       ready,
       state,
       update,
-      session,
-      startWalk,
+      live,
+      startWorkout,
       togglePause,
       toggleFast,
-      finishWalk,
-      discardWalk,
+      addLap,
+      finishWorkout,
+      discardWorkout,
       lastResult,
-      clearResult: () => setLastResult(null),
       requestStepPermission,
       refreshHistory: syncHistory,
+      addPlan,
+      removePlan,
     }),
-    [ready, state, update, session, startWalk, togglePause, toggleFast, finishWalk, discardWalk, lastResult, requestStepPermission, syncHistory],
+    [ready, state, update, live, startWorkout, togglePause, toggleFast, addLap, finishWorkout, discardWorkout, lastResult, requestStepPermission, syncHistory, addPlan, removePlan],
   );
-
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
-
-export const todayStr = () => dayKey(Date.now());

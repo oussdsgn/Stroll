@@ -2,7 +2,7 @@
   "expo": {
     "name": "Stroll",
     "slug": "stroll",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "stroll",
@@ -11,20 +11,22 @@
       "bundleIdentifier": "com.oussdsgn.stroll",
       "supportsTablet": false,
       "infoPlist": {
-        "NSMotionUsageDescription": "Stroll counts your steps so your walks earn XP, finish quests and keep your streak going."
+        "NSMotionUsageDescription": "Stroll counts your steps so your walks and runs earn XP, finish quests and keep your streak going."
       }
     },
     "android": {
       "package": "com.oussdsgn.stroll",
+      "versionCode": 2,
       "adaptiveIcon": {
-        "backgroundColor": "#81C74A",
+        "backgroundColor": "#8D7DDF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "permissions": [
         "android.permission.ACTIVITY_RECOGNITION",
-        "android.permission.health.READ_STEPS"
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_HEART_RATE"
       ],
       "predictiveBackGestureEnabled": false
     },
@@ -37,13 +39,30 @@
       [
         "expo-sensors",
         {
-          "motionPermission": "Stroll counts your steps so your walks earn XP, finish quests and keep your streak going."
+          "motionPermission": "Stroll counts your steps so your walks and runs earn XP, finish quests and keep your streak going."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Stroll records the route of your walks, runs and rides, and uses it for distance, pace and speed.",
+          "locationAlwaysAndWhenInUsePermission": "Stroll keeps recording your route when the screen is off during a workout.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "androidForegroundServiceIcon": "./assets/images/notification-icon.png"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#7B6CF6",
+          "icon": "./assets/images/notification-icon.png"
         }
       ],
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#81C74A",
+          "backgroundColor": "#8D7DDF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 220
         }
