@@ -55,6 +55,8 @@ All visual values live in `src/constants/theme.ts`; screens use these instead of
 | `S` | Spacing on a 2 pt grid: 2, 4, 8, 12, 16, 20, 24 |
 | `shadow` | The purple shadow under floating glass |
 
+Buttons (`BigButton`, `GlassButton`) take `disabled` and `loading`; when `onPress` returns a Promise they show the loading state until it settles and ignore presses meanwhile. `Toggle` takes `disabled`.
+
 ## Run it
 
 ```bash

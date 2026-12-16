@@ -5,6 +5,7 @@ import { Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, View }
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeartIcon, UserIcon } from '@/components/icons';
+import { usePending } from '@/components/use-pending';
 import { IconTile, Pill, SectionHead, T, Toggle } from '@/components/ui';
 import { BlurredPark, GlassScreen } from '@/components/glass';
 import { C, F, frost, G, R, shadow, TAB_SPACE, TYPE } from '@/constants/theme';
@@ -46,6 +47,7 @@ export default function Profile() {
     setHc(ok ? 'granted' : await healthStatus());
     if (ok) refreshHistory();
   };
+  const [hcBusy, hcPress] = usePending(hcAction);
 
   return (
     <GlassScreen backdrop={<BlurredPark shift={0.5} />}>
@@ -100,8 +102,14 @@ export default function Profile() {
                 </T>
               </View>
               {hc !== 'unavailable' ? (
-                <Pressable accessibilityRole="button" onPress={hcAction} hitSlop={6}>
-                  {hc === 'granted' ? <Pill label="Connected" bg={C.lavender} color={C.purpleInk} /> : <Pill label={hc === 'needs-update' ? 'Update' : 'Connect'} bg={C.ink} color={C.white} />}
+                <Pressable accessibilityRole="button" accessibilityState={{ busy: hcBusy }} disabled={hcBusy} onPress={hcPress} hitSlop={6}>
+                  {hcBusy ? (
+                    <Pill label="Connecting…" bg={C.ink} color={C.white} />
+                  ) : hc === 'granted' ? (
+                    <Pill label="Connected" bg={C.lavender} color={C.purpleInk} />
+                  ) : (
+                    <Pill label={hc === 'needs-update' ? 'Update' : 'Connect'} bg={C.ink} color={C.white} />
+                  )}
                 </Pressable>
               ) : null}
             </View>
@@ -122,7 +130,7 @@ export default function Profile() {
                 10 minutes before a planned workout
               </T>
             </View>
-            <Toggle value={state.reminders} onChange={(v) => update((st) => ({ ...st, reminders: v }))} label="Workout reminders" />
+            <Toggle value={state.reminders} onChange={(v) => update((st) => ({ ...st, reminders: v }))} label="Workout reminders" disabled={Platform.OS === 'web'} />
           </View>
           <View style={[styles.line, styles.lineBorder]}>
             <View style={{ flex: 1 }}>

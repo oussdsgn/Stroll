@@ -3,9 +3,11 @@ import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { createContext, use, useRef, type ComponentRef, type ReactNode, type RefObject } from 'react';
-import { Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { C, GLASS_TONES, type GlassTone } from '@/constants/theme';
+
+import { usePending, type PressHandler } from './use-pending';
 
 /**
  * Liquid glass. On iOS 26+ this is Apple's real Liquid Glass (expo-glass-effect). Elsewhere it is
@@ -54,12 +56,25 @@ export function Glass({ tone = 'light', radius = 26, style, children, interactiv
   );
 }
 
-/** A round glass button (back, close, lock, pause…). */
-export function GlassButton({ label, onPress, children, size = 46, tone = 'light', style }: { label: string; onPress: () => void; children: ReactNode; size?: number; tone?: Tone; style?: StyleProp<ViewStyle> }) {
+const ON_DARK: Tone[] = ['purple', 'sky', 'dark', 'darkSheet'];
+
+/**
+ * A round glass button (back, close, lock, pause…). `disabled` dims it and ignores presses; `loading`
+ * (or a Promise returned from `onPress`) shows a spinner in place of the icon and ignores presses.
+ */
+export function GlassButton({ label, onPress, children, size = 46, tone = 'light', style, disabled = false, loading = false }: { label: string; onPress: PressHandler; children: ReactNode; size?: number; tone?: Tone; style?: StyleProp<ViewStyle>; disabled?: boolean; loading?: boolean }) {
+  const [busy, press] = usePending(onPress, loading);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} style={({ pressed }) => [pressed && { transform: [{ scale: 0.94 }] }, style]}>
-      <Glass tone={tone} radius={size / 2} interactive style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-        {children}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled, busy }}
+      disabled={disabled || busy}
+      onPress={press}
+      hitSlop={4}
+      style={({ pressed }) => [disabled && { opacity: 0.4 }, pressed && { transform: [{ scale: 0.94 }] }, style]}>
+      <Glass tone={tone} radius={size / 2} interactive={!disabled} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+        {busy ? <ActivityIndicator color={ON_DARK.includes(tone) ? C.white : C.ink} /> : children}
       </Glass>
     </Pressable>
   );

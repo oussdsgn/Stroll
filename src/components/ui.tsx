@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { C, F, R, TYPE } from '@/constants/theme';
@@ -7,6 +7,7 @@ import type { Sport } from '@/lib/game';
 
 import { Glass, type Tone } from './glass';
 import { BikeIcon, RunIcon, SwimIcon, WalkIcon } from './icons';
+import { usePending, type PressHandler } from './use-pending';
 
 /** Text in Plus Jakarta Sans. `w` picks the weight, `size` a role from TYPE (a fontSize in `style` still wins). */
 export function T({ w = 'bold', size, style, ...rest }: TextProps & { w?: keyof typeof F; size?: keyof typeof TYPE; style?: StyleProp<TextStyle> }) {
@@ -62,14 +63,25 @@ export function IconTile({ bg, children, size = 40, radius = 14 }: { bg: string;
   return <View style={{ width: size, height: size, borderRadius: radius, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>{children}</View>;
 }
 
-export function BigButton({ label, onPress, icon, variant = 'lime', style }: { label: string; onPress: () => void; icon?: ReactNode; variant?: 'lime' | 'dark' | 'purple' | 'white'; style?: StyleProp<ViewStyle> }) {
+/**
+ * The main call to action. `disabled` dims it and ignores presses; `loading` (or a Promise returned
+ * from `onPress`) swaps the icon for a spinner and the label for `loadingLabel`, and ignores presses.
+ */
+export function BigButton({ label, onPress, icon, variant = 'lime', style, disabled = false, loading = false, loadingLabel }: { label: string; onPress: PressHandler; icon?: ReactNode; variant?: 'lime' | 'dark' | 'purple' | 'white'; style?: StyleProp<ViewStyle>; disabled?: boolean; loading?: boolean; loadingLabel?: string }) {
+  const [busy, press] = usePending(onPress, loading);
   const bg = { lime: C.lime, dark: C.ink, purple: C.purple, white: C.white }[variant];
   const fg = variant === 'lime' || variant === 'white' ? C.ink : C.white;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.btn, { backgroundColor: bg }, pressed && { transform: [{ scale: 0.98 }] }, style]}>
-      {icon}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled, busy }}
+      disabled={disabled || busy}
+      onPress={press}
+      style={({ pressed }) => [s.btn, { backgroundColor: bg }, disabled && s.dim, pressed && { transform: [{ scale: 0.98 }] }, style]}>
+      {busy ? <ActivityIndicator color={fg} /> : icon}
       <T w="heavy" style={{ fontSize: TYPE.heading, color: fg }}>
-        {label}
+        {busy && loadingLabel ? loadingLabel : label}
       </T>
     </Pressable>
   );
@@ -101,15 +113,24 @@ export function SportIcon({ sport, size = 20, color = C.white }: { sport: Sport;
   return <WalkIcon size={size} color={color} />;
 }
 
-export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
+/** An on/off switch. `disabled` dims it and ignores presses, keeping its value visible. */
+export function Toggle({ value, onChange, label, disabled = false }: { value: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
-    <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value }} onPress={() => onChange(!value)} hitSlop={8} style={[s.toggle, { backgroundColor: value ? C.purple : 'rgba(23,23,43,0.16)' }]}>
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: value, disabled }}
+      disabled={disabled}
+      onPress={() => onChange(!value)}
+      hitSlop={8}
+      style={[s.toggle, { backgroundColor: value ? C.purple : 'rgba(23,23,43,0.16)' }, disabled && s.dim]}>
       <View style={[s.knob, { alignSelf: value ? 'flex-end' : 'flex-start' }]} />
     </Pressable>
   );
 }
 
 export const s = StyleSheet.create({
+  dim: { opacity: 0.4 },
   card: { paddingHorizontal: 14, paddingVertical: 12 },
   small: { fontSize: TYPE.label, color: C.muted, fontFamily: F.bold },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },

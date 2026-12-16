@@ -23,7 +23,6 @@ export default function PlanScreen() {
   const [title, setTitle] = useState('');
   const [day, setDay] = useState(1);
   const [time, setTime] = useState('07:00');
-  const [saving, setSaving] = useState(false);
 
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
@@ -38,11 +37,12 @@ export default function PlanScreen() {
   })();
   const past = at <= now;
 
+  // The button shows its loading state while this Promise is pending.
   const save = async () => {
-    if (past || saving) return;
-    setSaving(true);
+    if (past) return;
     await addPlan({ sport, at, title: title.trim() || SUGGEST[sport] });
-    router.back();
+    if (router.canGoBack()) router.back();
+    else router.replace({ pathname: '/workout', params: { sport } });
   };
 
   const chip = (on: boolean, label: string, onPress: () => void, key: string) => (
@@ -84,7 +84,7 @@ export default function PlanScreen() {
       <T w="semi" style={{ fontSize: TYPE.label, color: past ? C.pink : C.muted }}>
         {past ? 'That time has already passed today. Pick a later time or another day.' : state.reminders ? 'Stroll will remind you 10 minutes before.' : 'Reminders are off in Profile, so this is saved without a reminder.'}
       </T>
-      <BigButton label={saving ? 'Saving…' : 'Save plan'} variant="dark" onPress={save} style={past ? { opacity: 0.4 } : undefined} />
+      <BigButton label="Save plan" loadingLabel="Saving" variant="dark" onPress={save} disabled={past} />
     </ScrollView>
     </GlassScreen>
   );
