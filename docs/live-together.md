@@ -13,15 +13,16 @@ Open **SQL Editor**, paste all of `supabase/migrations/20261216000000_live_toget
 It creates the tables, turns on row-level security with no policies (so the app can't read tables
 directly), and adds the functions the app calls. PostGIS is switched on by the first line.
 
-## 3. Sign-in by email code
+## 3. Sign-in by email link
 
-Stroll signs people in with a 6-digit code instead of a link:
+Stroll signs people in with an emailed link that opens the app (PKCE: it only works on the phone that
+asked for it). In **Authentication › URL Configuration**, set the Site URL to `stroll://auth-callback`
+and add `stroll://**` to the redirect URLs.
 
-1. **Authentication › Sign In / Providers › Email**: Email enabled, "Confirm email" on.
-2. **Authentication › Emails › Magic Link** (and **Confirm signup**): make the message show the code,
-   for example: `Your Stroll code is {{ .Token }}`.
-3. Supabase's built-in email sender only allows a few emails an hour. Before real users join, add
-   your own SMTP server under **Authentication › Emails › SMTP settings**.
+Supabase's built-in email sender sends at most 2 emails an hour and, on the free plan, its templates
+can't be edited. Before more than a couple of people join, add an SMTP provider under
+**Authentication › Emails › SMTP settings**. That raises the limit and allows editing the templates,
+for example to also show the code (`{{ .Token }}`), which the sign-in screen accepts as a fallback.
 
 ## 4. Point the app at it
 

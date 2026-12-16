@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,7 +19,9 @@ export default function SignIn() {
   const insets = useSafeAreaInsets();
   const { state } = useStroll();
   const { userId, setProfile } = useSocial();
-  const [step, setStep] = useState<Step>(userId || S.DEMO ? 'profile' : 'email');
+  const params = useLocalSearchParams<{ step?: string }>();
+  const [step, setStep] = useState<Step>(userId || S.DEMO || params.step === 'profile' ? 'profile' : 'email');
+  const [showCode, setShowCode] = useState(false);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [name, setName] = useState(state.name && state.name !== 'Athlete' ? state.name : '');
@@ -53,10 +55,10 @@ export default function SignIn() {
           {step === 'email' ? (
             <>
               <T w="semi" style={styles.lead}>
-                We’ll email you a 6-digit code. No password, and your email is never shown to anyone.
+                We’ll email you a sign-in link. No password, and your email is never shown to anyone.
               </T>
               <TextInput value={email} onChangeText={setEmail} placeholder="you@example.com" placeholderTextColor={C.muted} keyboardType="email-address" autoCapitalize="none" autoComplete="email" style={styles.input} accessibilityLabel="Email" />
-              <BigButton label="Email me a code" loadingLabel="Sending" variant="dark" disabled={!emailOk} onPress={run(async () => {
+              <BigButton label="Email me a sign-in link" loadingLabel="Sending" variant="dark" disabled={!emailOk} onPress={run(async () => {
                 await S.sendCode(email);
                 setStep('code');
               })} />
@@ -65,11 +67,18 @@ export default function SignIn() {
 
           {step === 'code' ? (
             <>
-              <T w="semi" style={styles.lead}>
-                Enter the code we sent to {email.trim()}.
-              </T>
-              <TextInput value={code} onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 6))} placeholder="6-digit code" placeholderTextColor={C.muted} keyboardType="number-pad" autoComplete="one-time-code" style={[styles.input, { letterSpacing: 6, fontSize: TYPE.stat }]} accessibilityLabel="Code" />
-              <BigButton label="Continue" loadingLabel="Checking" variant="dark" disabled={code.length !== 6} onPress={run(async () => {
+              <Card style={{ gap: 6 }}>
+                <T w="heavy" style={{ fontSize: TYPE.heading }}>
+                  Check your email
+                </T>
+                <T w="semi" style={{ color: C.muted, lineHeight: 20 }}>
+                  We sent a sign-in link to {email.trim()}. Open it on this phone and Stroll signs you in. It can take a minute to arrive.
+                </T>
+              </Card>
+              {showCode ? (
+                <>
+                  <TextInput value={code} onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 8))} placeholder="Code from the email" placeholderTextColor={C.muted} keyboardType="number-pad" autoComplete="one-time-code" style={[styles.input, { letterSpacing: 6, fontSize: TYPE.stat }]} accessibilityLabel="Code" />
+                  <BigButton label="Continue" loadingLabel="Checking" variant="dark" disabled={code.length < 6} onPress={run(async () => {
                 await S.verifyCode(email, code);
                 const p = await S.myProfile().catch(() => null);
                 if (p) {
@@ -77,6 +86,12 @@ export default function SignIn() {
                   router.back();
                 } else setStep('profile');
               })} />
+                </>
+              ) : (
+                <Pressable accessibilityRole="button" onPress={() => setShowCode(true)} style={{ alignSelf: 'center', padding: 8 }}>
+                  <T style={{ color: C.purpleDeep }}>The email has a code instead</T>
+                </Pressable>
+              )}
               <Pressable accessibilityRole="button" onPress={() => setStep('email')} style={{ alignSelf: 'center', padding: 8 }}>
                 <T style={{ color: C.purpleDeep }}>Use a different email</T>
               </Pressable>

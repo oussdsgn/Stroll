@@ -70,12 +70,23 @@ export function onAuthChange(cb: (userId: string | null) => void): () => void {
   return () => data.subscription.unsubscribe();
 }
 
-/** Emails a 6-digit sign-in code. */
+/** Where the emailed sign-in link sends people back to: the app's auth-callback screen. */
+export const AUTH_REDIRECT = 'stroll://auth-callback';
+
+/** Emails a sign-in link (and a code, if the project's email template shows one). */
 export async function sendCode(email: string): Promise<void> {
   if (DEMO) return;
   if (!supabase) throw new SocialError('Live together isn’t set up in this build.');
-  const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
-  if (error) throw new SocialError(error.message);
+  const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true, emailRedirectTo: AUTH_REDIRECT } });
+  if (error) throw new SocialError(/rate limit/i.test(error.message) ? 'Too many sign-in emails were sent in the last hour. Try again later.' : error.message);
+}
+
+/** Finishes sign-in from the emailed link (the `code` it brings back to the app). */
+export async function completeSignIn(code: string): Promise<void> {
+  if (DEMO) return;
+  if (!supabase) throw new SocialError('Live together isn’t set up in this build.');
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) throw new SocialError('This sign-in link has expired or was opened on another phone. Ask for a new one.');
 }
 
 export async function verifyCode(email: string, code: string): Promise<void> {
