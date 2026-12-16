@@ -247,7 +247,7 @@ export function StrollProvider({ children }: { children: ReactNode }) {
           lastFix.current = f;
           route.push([f.lat, f.lon]);
         }
-        return { ...s, gpsMeters, climbM, speed, route: route.length > 1200 ? downsample(route, 800) : route };
+        return { ...s, gpsMeters, climbM, speed, route: route.length > 6000 ? downsample(route, 4000) : route };
       });
     });
   }, [active]);
@@ -370,7 +370,7 @@ export function StrollProvider({ children }: { children: ReactNode }) {
       meters: Math.round(s.meters),
       laps: s.laps,
       poolM: state.poolM,
-      route: downsample(s.route, 400).map(([a, b]) => [Math.round(a * 1e6) / 1e6, Math.round(b * 1e6) / 1e6]),
+      route: downsample(s.route, 1500).map(([a, b]) => [Math.round(a * 1e6) / 1e6, Math.round(b * 1e6) / 1e6]),
       avgHr: hr.length ? Math.round(hr.reduce((a, b) => a + b, 0) / hr.length) : undefined,
       maxHr: hr.length ? Math.max(...hr) : undefined,
       kcal: Math.round(sessionKcal(state, s.sport, s.secs)),

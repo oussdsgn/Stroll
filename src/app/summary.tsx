@@ -1,12 +1,12 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BlurredPark, Glass, GlassButton, GlassScreen } from '@/components/glass';
 import { Confetti } from '@/components/confetti';
-import { BackIcon } from '@/components/icons';
+import { BackIcon, ExpandIcon } from '@/components/icons';
 import { RealMap } from '@/components/real-map';
 import { BigButton, Pill, T } from '@/components/ui';
 import { C, frost, R, TYPE } from '@/constants/theme';
@@ -66,7 +66,19 @@ export default function Summary() {
     <GlassScreen backdrop={<BlurredPark shift={0.4} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         {x.route.length > 1 ? (
-          <RealMap route={x.route} height={360 + insets.top} color={meta.color} radius={0} creditTop={insets.top + 70} />
+          <View>
+            <RealMap route={x.route} height={360 + insets.top} color={meta.color} radius={0} creditTop={insets.top + 70} />
+            {/* The map itself is fixed here: a tap anywhere on it opens the full-screen map to zoom in. */}
+            <Pressable accessibilityRole="button" accessibilityLabel="Open the route on a full-screen map" onPress={() => router.push({ pathname: '/route', params: { id: x.id } })} style={StyleSheet.absoluteFill} />
+            <View pointerEvents="none" style={[styles.expand, { bottom: 44 }]}>
+              <Glass radius={R.pill} style={styles.expandChip}>
+                <ExpandIcon size={16} color={C.ink} />
+                <T w="heavy" style={{ fontSize: TYPE.label }}>
+                  Explore map
+                </T>
+              </Glass>
+            </View>
+          </View>
         ) : (
           <View style={{ height: 300 + insets.top, backgroundColor: meta.soft, alignItems: 'center', justifyContent: 'center', paddingTop: insets.top }}>
             <Image source={ART[x.sport]} contentFit="contain" style={{ width: 260, height: 200 }} />
@@ -131,6 +143,8 @@ export default function Summary() {
 
 const styles = StyleSheet.create({
   back: { position: 'absolute', left: 18 },
+  expand: { position: 'absolute', right: 16 },
+  expandChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8 },
   sheet: { marginTop: -30, minHeight: 520, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24, gap: 14 },
   avatar: { width: 74, height: 74, borderRadius: R.md, backgroundColor: C.purple, overflow: 'hidden', borderWidth: 3, borderColor: 'rgba(255,255,255,0.9)' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },

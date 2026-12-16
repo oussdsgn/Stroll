@@ -35,6 +35,7 @@ function Navigator() {
       <Stack.Screen name="start" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
       <Stack.Screen name="live" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
       <Stack.Screen name="summary" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+      <Stack.Screen name="route" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
       <Stack.Screen name="challenge" />
       <Stack.Screen name="workout" />
       <Stack.Screen name="plan" options={{ presentation: 'modal' }} />
