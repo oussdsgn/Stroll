@@ -20,6 +20,11 @@ const PARK_RATIO = 4; // the park strip is 4× wider than tall and repeats seaml
 const WALK_RATIO = 407 / 225; // walker layers are 225×407; hips at these points
 const HIP_BACK = '43.3% 68.3%';
 const HIP_FRONT = '60% 68.3%';
+// The park art's path runs from 81% to 90% of its height; feet land at 88%.
+const GROUND = 0.12;
+const LEG = 1 - 0.683; // hip-to-sole length as a share of the walker's height
+const SWING = 24; // degrees each leg swings forward and back
+const STRIDE_MS = 1100; // one full stride (two steps): about 110 steps a minute
 
 const TIMING: Record<Sport, { step: number; scroll: number; bob: number }> = {
   walk: { step: 600, scroll: 16000, bob: 0.035 },
@@ -38,6 +43,13 @@ export function SportScene({ sport, height, resting, fast = false }: { sport: Sp
   const step = fast ? t.step * 0.75 : t.step;
   const scroll = fast ? t.scroll * 0.45 : t.scroll;
   const sits = sport === 'walk' || sport === 'run';
+  const walkerH = height * 0.78;
+  const walkerW = walkerH / WALK_RATIO;
+  const legPx = walkerH * LEG;
+  // The ground must move exactly one step length per step, or the planted foot slides.
+  const stride = fast ? STRIDE_MS * 0.75 : STRIDE_MS;
+  const stepLen = 2 * legPx * Math.sin((SWING * Math.PI) / 180);
+  const walkScroll = stepLen > 0 ? (tileW / stepLen) * (stride / 2) : scroll;
 
   const phase = useSharedValue(0);
   const scrollX = useSharedValue(0);
@@ -66,13 +78,15 @@ export function SportScene({ sport, height, resting, fast = false }: { sport: Sp
         v.set(0);
       });
       phase.set(0);
-      phase.set(withRepeat(withTiming(1, { duration: step, easing: Easing.inOut(Easing.sin) }), -1, true));
+      // Walking uses a continuous stride cycle (0→1 is one full stride); the others ping-pong.
+      if (sport === 'walk') phase.set(withRepeat(withTiming(1, { duration: stride, easing: Easing.linear }), -1, false));
+      else phase.set(withRepeat(withTiming(1, { duration: step, easing: Easing.inOut(Easing.sin) }), -1, true));
       const W = sport === 'swim' ? 240 : tileW;
       const start = W ? scrollX.get() % W : 0;
       scrollX.set(start);
-      scrollX.set(withRepeat(withTiming(start - W, { duration: scroll, easing: Easing.linear }), -1, false));
+      scrollX.set(withRepeat(withTiming(start - W, { duration: sport === 'walk' ? walkScroll : scroll, easing: Easing.linear }), -1, false));
     }
-  }, [resting, sits, sport, step, scroll, tileW, phase, scrollX, restO, breath, z0, z1, z2]);
+  }, [resting, sits, sport, step, scroll, stride, walkScroll, tileW, phase, scrollX, restO, breath, z0, z1, z2]);
 
   const scrollStyle = useAnimatedStyle(() => ({ transform: [{ translateX: scrollX.get() }] }));
   const moverStyle = useAnimatedStyle(() => ({ opacity: 1 - restO.get() }));
@@ -82,11 +96,20 @@ export function SportScene({ sport, height, resting, fast = false }: { sport: Sp
     if (sport === 'run') return { transform: [{ translateY: -bobH * p }, { rotate: `${3 - 4 * p}deg` }] };
     if (sport === 'swim') return { transform: [{ translateY: -bobH * p + bobH / 2 }, { rotate: `${-3 + 6 * p}deg` }] };
     if (sport === 'cycle') return { transform: [{ translateY: -bobH * p }] };
-    return { transform: [{ translateY: -bobH * p }, { rotate: `${p}deg` }] };
+    // Walk: the hips drop by exactly how much the standing leg's angle shortens it, so that foot
+    // stays on the ground. Lowest with legs spread, highest as they pass. Slight forward lean and sway.
+    const th = p * Math.PI * 2;
+    const a = ((SWING * Math.PI) / 180) * Math.abs(Math.sin(th));
+    return { transform: [{ translateY: legPx * (1 - Math.cos(a)) }, { rotate: `${1.5 + 0.8 * Math.sin(th * 2)}deg` }] };
   });
-  const backLeg = useAnimatedStyle(() => ({ transform: [{ rotate: `${-24 * phase.get()}deg` }] }));
-  const frontLeg = useAnimatedStyle(() => ({ transform: [{ rotate: `${24 * phase.get()}deg` }] }));
-  const shadowStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: 1 - 0.14 * phase.get() }], opacity: 0.2 - 0.06 * phase.get() }));
+  // Legs swing in opposite phase; the leg rotating backwards is the planted one, moving with the ground.
+  const backLeg = useAnimatedStyle(() => ({ transform: [{ rotate: `${SWING * Math.sin(phase.get() * Math.PI * 2)}deg` }] }));
+  const frontLeg = useAnimatedStyle(() => ({ transform: [{ rotate: `${-SWING * Math.sin(phase.get() * Math.PI * 2)}deg` }] }));
+  const shadowStyle = useAnimatedStyle(() => {
+    const p = phase.get();
+    const k = sport === 'walk' ? Math.abs(Math.sin(p * Math.PI * 2)) : p;
+    return sport === 'walk' ? { transform: [{ scaleX: 0.9 + 0.12 * k }], opacity: 0.22 } : { transform: [{ scaleX: 1 - 0.14 * k }], opacity: 0.2 - 0.06 * k };
+  });
   const restStyle = useAnimatedStyle(() => ({ opacity: restO.get() }));
   const breathStyle = useAnimatedStyle(() => ({ transform: [{ scaleY: 1 + 0.022 * breath.get() }, { scaleX: 1 + 0.012 * breath.get() }] }));
   const zFade = (v: number) => {
@@ -96,9 +119,6 @@ export function SportScene({ sport, height, resting, fast = false }: { sport: Sp
   const zS0 = useAnimatedStyle(() => zFade(z0.get()));
   const zS1 = useAnimatedStyle(() => zFade(z1.get()));
   const zS2 = useAnimatedStyle(() => zFade(z2.get()));
-
-  const walkerH = height * 0.78;
-  const walkerW = walkerH / WALK_RATIO;
 
   return (
     <View style={[st.stage, { height }, sport === 'swim' && { backgroundColor: '#7FCDF0' }]}>
@@ -121,7 +141,7 @@ export function SportScene({ sport, height, resting, fast = false }: { sport: Sp
 
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, moverStyle]}>
         {sport === 'walk' ? (
-          <View style={[st.center, { bottom: height * 0.05, width: walkerW, height: walkerH, marginLeft: -walkerW / 2 }]}>
+          <View style={[st.center, { bottom: height * GROUND, width: walkerW, height: walkerH, marginLeft: -walkerW / 2 }]}>
             <Animated.View style={[st.shadow, shadowStyle]} />
             <Animated.View style={[StyleSheet.absoluteFill, bobStyle]}>
               <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: HIP_BACK }, backLeg]}>
@@ -134,14 +154,14 @@ export function SportScene({ sport, height, resting, fast = false }: { sport: Sp
             </Animated.View>
           </View>
         ) : sport === 'run' ? (
-          <View style={[st.center, { bottom: height * 0.05, width: height * 0.58, height: height * 0.8, marginLeft: -height * 0.29 }]}>
+          <View style={[st.center, { bottom: height * GROUND, width: height * 0.58, height: height * 0.8, marginLeft: -height * 0.29 }]}>
             <Animated.View style={[st.shadow, shadowStyle]} />
             <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: '50% 100%' }, bobStyle]}>
               <Image source={ART.runner} style={StyleSheet.absoluteFill} contentFit="contain" />
             </Animated.View>
           </View>
         ) : sport === 'cycle' ? (
-          <View style={[st.center, { bottom: height * 0.04, width: height * 0.76, height: height * 0.78, marginLeft: -height * 0.38 }]}>
+          <View style={[st.center, { bottom: height * (GROUND - 0.01), width: height * 0.76, height: height * 0.78, marginLeft: -height * 0.38 }]}>
             <Animated.View style={[st.shadow, { left: '4%', right: '4%' }, shadowStyle]} />
             <Animated.View style={[StyleSheet.absoluteFill, bobStyle]}>
               <Image source={ART.cyclist} style={StyleSheet.absoluteFill} contentFit="contain" />
@@ -157,7 +177,7 @@ export function SportScene({ sport, height, resting, fast = false }: { sport: Sp
       </Animated.View>
 
       {sits ? (
-        <Animated.View pointerEvents="none" style={[st.center, { bottom: height * 0.04, width: height * 0.62, height: height * 0.62 * (520 / 512), marginLeft: -height * 0.31 }, restStyle]}>
+        <Animated.View pointerEvents="none" style={[st.center, { bottom: height * (GROUND - 0.02), width: height * 0.62, height: height * 0.62 * (520 / 512), marginLeft: -height * 0.31 }, restStyle]}>
           <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: '60% 100%' }, breathStyle]}>
             <Image source={ART.rest} style={StyleSheet.absoluteFill} contentFit="contain" />
           </Animated.View>
