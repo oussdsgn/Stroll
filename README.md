@@ -26,6 +26,7 @@ The look is liquid glass over Stroll's park scene: on iOS 26 it uses Apple's Liq
 
 - **Steps** (walks and runs): the phone's step counter through `expo-sensors` (`Pedometer.watchStepCount`).
 - **Whole-day steps**, so walking without the app open still counts: on iOS, the last 7 days from Core Motion; on Android, from **Health Connect** (`react-native-health-connect` 5.2). A day's total is the higher of the phone's count and Stroll's own workouts, so nothing counts twice.
+- **Maps**: real street maps with MapLibre (`@maplibre/maplibre-react-native`) and OpenFreeMap's free vector tiles (no API key), in a Stroll-coloured version of the Positron style (`src/constants/map-style.json`). The workout summary shows the route on it, and the live map follows you. Small thumbnails, the web build, and any map that can't load (no internet) use the drawn route instead.
 - **Routes, distance, speed, climb** (walk, run, cycle): GPS through `expo-location`. It keeps recording with the screen off, using a foreground-service notification on Android and background location on iOS. Fixes that are less accurate than 35 m, or imply more than 108 km/h, are dropped. Turn routes off in Profile to use step-based distance instead.
 - **Heart rate**: read from Health Connect (Android) for the workout's time window, when a watch or band saves it there. iOS has no heart-rate source yet.
 - **Swim laps**: a phone can't track laps in the water, so you tap **+1 lap** at each wall. Distance is laps × the pool length set in Profile (25, 33 or 50 m).

@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurredPark, Glass, GlassButton, GlassScreen } from '@/components/glass';
 import { Confetti } from '@/components/confetti';
 import { BackIcon } from '@/components/icons';
-import { RouteMap } from '@/components/route-map';
+import { RealMap } from '@/components/real-map';
 import { BigButton, Pill, T } from '@/components/ui';
 import { C, frost, R, TYPE } from '@/constants/theme';
 import { fmt, levelTitle, mmss, pace, sessionTitle, speedKmh, SPORTS, swimPace, type Session } from '@/lib/game';
@@ -66,7 +66,7 @@ export default function Summary() {
     <GlassScreen backdrop={<BlurredPark shift={0.4} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         {x.route.length > 1 ? (
-          <RouteMap route={x.route} height={340 + insets.top} color={meta.color} radius={R.xs} />
+          <RealMap route={x.route} height={360 + insets.top} color={meta.color} radius={0} creditTop={insets.top + 70} />
         ) : (
           <View style={{ height: 300 + insets.top, backgroundColor: meta.soft, alignItems: 'center', justifyContent: 'center', paddingTop: insets.top }}>
             <Image source={ART[x.sport]} contentFit="contain" style={{ width: 260, height: 200 }} />
@@ -131,7 +131,7 @@ export default function Summary() {
 
 const styles = StyleSheet.create({
   back: { position: 'absolute', left: 18 },
-  sheet: { marginTop: -30, minHeight: 520, borderBottomLeftRadius: R.xs, borderBottomRightRadius: R.xs, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24, gap: 14 },
+  sheet: { marginTop: -30, minHeight: 520, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24, gap: 14 },
   avatar: { width: 74, height: 74, borderRadius: R.md, backgroundColor: C.purple, overflow: 'hidden', borderWidth: 3, borderColor: 'rgba(255,255,255,0.9)' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   stat: { width: '48.4%', ...frost, borderRadius: R.md, paddingHorizontal: 14, paddingVertical: 12 },

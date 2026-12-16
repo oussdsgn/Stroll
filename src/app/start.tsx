@@ -99,7 +99,7 @@ export default function Start() {
 }
 
 const styles = StyleSheet.create({
-  sheet: { borderBottomLeftRadius: R.xs, borderBottomRightRadius: R.xs, paddingHorizontal: 20, paddingTop: 12, gap: 14 },
+  sheet: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingHorizontal: 20, paddingTop: 12, gap: 14 },
   handle: { width: 44, height: 5, borderRadius: R.pill, backgroundColor: 'rgba(23,23,43,0.18)', alignSelf: 'center', marginBottom: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   card: { width: '47.8%', height: 184, borderRadius: R.lg, padding: 14, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' },

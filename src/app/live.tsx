@@ -8,6 +8,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { BlurredPark, Glass, GlassButton, GlassScreen } from '@/components/glass';
 import { ChevronDownIcon, FastIcon, PauseIcon, PlayIcon, PlusIcon, StopIcon } from '@/components/icons';
+import { RealMap } from '@/components/real-map';
 import { RouteMap } from '@/components/route-map';
 import { SportScene } from '@/components/sport-scene';
 import { Bar, T } from '@/components/ui';
@@ -308,7 +309,7 @@ export default function Live() {
       backdrop={
         <>
           {sport === 'swim' ? <View style={[StyleSheet.absoluteFill, { backgroundColor: C.pool }]} /> : sport === 'run' ? null : <BlurredPark shift={0.2} />}
-          <SportScene sport={sport} height={stageH} resting={resting} fast={live.fast} radius={R.xs} night={sport === 'run'} />
+          <SportScene sport={sport} height={stageH} resting={resting} fast={live.fast} radius={0} night={sport === 'run'} />
         </>
       }>
       <View style={[styles.stageTop, { top: insets.top + 10 }]}>
@@ -334,7 +335,7 @@ export default function Live() {
       </View>
       {bigMap && meta.gps ? (
         <Glass tone={sport === 'run' ? 'dark' : 'light'} radius={R.lg} style={[styles.bigMap, { top: insets.top + 148, height: Math.max(160, sheetTop - insets.top - 164) }]}>
-          <RouteMap route={live.route} height={Math.max(150, sheetTop - insets.top - 174)} color={meta.color} radius={R.md} label={live.gps === 'on' ? 'Waiting for GPS… move outside for the best signal.' : 'No route: location is off for this workout.'} />
+          <RealMap route={live.route} follow interactive height={Math.max(150, sheetTop - insets.top - 174)} color={meta.color} radius={R.md} label={live.gps === 'on' ? 'Waiting for GPS… move outside for the best signal.' : 'No route: location is off for this workout.'} />
         </Glass>
       ) : null}
 
@@ -386,7 +387,7 @@ const styles = StyleSheet.create({
   chipDot: { width: 9, height: 9, borderRadius: R.pill },
   coach: { paddingHorizontal: 14, paddingVertical: 10 },
   bigMap: { position: 'absolute', left: 16, right: 16, padding: 4 },
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, borderBottomLeftRadius: R.xs, borderBottomRightRadius: R.xs },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
   bigRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   big: { fontSize: TYPE.display, lineHeight: 56, letterSpacing: -1.5 },
   row3: { flexDirection: 'row', gap: 8 },
