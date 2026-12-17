@@ -1,128 +1,93 @@
 import { Image } from 'expo-image';
-import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
+import LottieView from 'lottie-react-native';
+import { useEffect, useRef } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
-import { C, F, R } from '@/constants/theme';
+import { C, R } from '@/constants/theme';
 import type { Sport } from '@/lib/game';
 
 const ART = {
   park: require('@/assets/images/stroll/park-loop.jpg'),
-  body: require('@/assets/images/stroll/walker-body.webp'),
-  legBack: require('@/assets/images/stroll/walker-leg-back.webp'),
-  legFront: require('@/assets/images/stroll/walker-leg-front.webp'),
-  rest: require('@/assets/images/stroll/walker-rest.webp'),
-  runner: require('@/assets/images/stroll/runner.webp'),
-  cyclist: require('@/assets/images/stroll/cyclist.webp'),
   swimmer: require('@/assets/images/stroll/swimmer.webp'),
 };
-const PARK_RATIO = 4; // the park strip is 4× wider than tall and repeats seamlessly
-const WALK_RATIO = 407 / 225; // walker layers are 225×407; hips at these points
-const HIP_BACK = '43.3% 68.3%';
-const HIP_FRONT = '60% 68.3%';
-// The park art's path runs from 81% to 90% of its height; feet land at 88%.
-const GROUND = 0.12;
-const LEG = 1 - 0.683; // hip-to-sole length as a share of the walker's height
-const SWING = 24; // degrees each leg swings forward and back
-const STRIDE_MS = 1100; // one full stride (two steps): about 110 steps a minute
-
-const TIMING: Record<Sport, { step: number; scroll: number; bob: number }> = {
-  walk: { step: 600, scroll: 16000, bob: 0.035 },
-  run: { step: 340, scroll: 8000, bob: 0.06 },
-  cycle: { step: 420, scroll: 5000, bob: 0.015 },
-  swim: { step: 900, scroll: 6000, bob: 0.06 },
+// One character for walking, running and cycling (LottieFiles animations, recoloured purple and lime;
+// the cycling one is built from the same character's run), plus a dog that trots along.
+const LOTTIE = {
+  walk: require('@/assets/lottie/walk.json'),
+  run: require('@/assets/lottie/run.json'),
+  cycle: require('@/assets/lottie/cycle.json'),
+  dog: require('@/assets/lottie/dog.json'),
 };
+const PARK_RATIO = 4; // the park strip is 4× wider than tall and repeats seamlessly
 
 /**
- * The live-workout stage. While moving, the athlete animates for the sport and the scenery
- * scrolls; when resting, the scenery stops and walkers/runners sit on their rock and breathe.
+ * Where each animation sits, in units of the stage's "scale" (its height, or 3/4 of its width on a
+ * tall stage): size of its square canvas, how far its centre is from the stage's centre, and how
+ * far down its canvas the feet or wheels are, so they land on the park path. `scroll` is the
+ * scenery speed in scale units per second.
  */
-export function SportScene({ sport, height, resting, fast = false, radius = 32, night = false }: { sport: Sport; height: number; resting: boolean; fast?: boolean; radius?: number; night?: boolean }) {
-  const tileW = height * PARK_RATIO;
-  const t = TIMING[sport];
-  const step = fast ? t.step * 0.75 : t.step;
-  const scroll = fast ? t.scroll * 0.45 : t.scroll;
-  const sits = sport === 'walk' || sport === 'run';
-  const walkerH = height * 0.78;
-  const walkerW = walkerH / WALK_RATIO;
-  const legPx = walkerH * LEG;
-  // The ground must move exactly one step length per step, or the planted foot slides.
-  const stride = fast ? STRIDE_MS * 0.75 : STRIDE_MS;
-  const stepLen = 2 * legPx * Math.sin((SWING * Math.PI) / 180);
-  const walkScroll = stepLen > 0 ? (tileW / stepLen) * (stride / 2) : scroll;
+const PLACE: Record<'walk' | 'run' | 'cycle', { size: number; dx: number; feet: number; scroll: number }> = {
+  walk: { size: 0.78, dx: -0.144, feet: 0.87, scroll: 0.17 },
+  run: { size: 0.82, dx: -0.04, feet: 0.87, scroll: 0.48 },
+  cycle: { size: 1.048, dx: -0.088, feet: 0.88, scroll: 0.64 },
+};
+const DOG = { size: 0.472, feet: 0.68, left: { walk: -0.66, run: -0.74 } };
+const GROUND = 0.88; // the park art's path, as a share of the stage height
+const FAST = 1.45;
 
-  const phase = useSharedValue(0);
+/**
+ * The live-workout stage. While moving, the character plays its loop and the park scrolls past,
+ * both faster at a fast pace; resting pauses them and the character breathes. Swimming keeps the
+ * drawn swimmer over scrolling lane ropes.
+ */
+export function SportScene({ sport, height, resting, fast = false, radius = 32, night = false, dog = true }: { sport: Sport; height: number; resting: boolean; fast?: boolean; radius?: number; night?: boolean; dog?: boolean }) {
+  const { width } = useWindowDimensions();
+  const tileW = height * PARK_RATIO;
+  const swim = sport === 'swim';
+  const speed = fast ? FAST : 1;
+  const u = Math.min(height, width * 0.76);
+  const groundY = height * GROUND;
+  const pxPerSec = swim ? 40 : u * PLACE[sport].scroll;
+  const loopW = swim ? 240 : tileW;
+
   const scrollX = useSharedValue(0);
-  const restO = useSharedValue(resting && sits ? 1 : 0);
   const breath = useSharedValue(0);
-  const z0 = useSharedValue(0);
-  const z1 = useSharedValue(0);
-  const z2 = useSharedValue(0);
+  const bob = useSharedValue(0);
+  const main = useRef<LottieView>(null);
+  const buddy = useRef<LottieView>(null);
 
   useEffect(() => {
-    restO.set(withTiming(resting && sits ? 1 : 0, { duration: 350 }));
-    const zs = [z0, z1, z2];
     if (resting) {
-      cancelAnimation(phase);
-      phase.set(withTiming(0, { duration: 250 }));
       cancelAnimation(scrollX);
-      breath.set(withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.sin) }), -1, true));
-      zs.forEach((v, i) => {
-        v.set(0);
-        if (sits) v.set(withDelay(i * 800, withRepeat(withTiming(1, { duration: 2400, easing: Easing.in(Easing.quad) }), -1, false)));
-      });
+      main.current?.pause();
+      buddy.current?.pause();
+      breath.set(withRepeat(withTiming(1, { duration: 1300, easing: Easing.inOut(Easing.sin) }), -1, true));
     } else {
       cancelAnimation(breath);
-      zs.forEach((v) => {
-        cancelAnimation(v);
-        v.set(0);
-      });
-      phase.set(0);
-      // Walking uses a continuous stride cycle (0→1 is one full stride); the others ping-pong.
-      if (sport === 'walk') phase.set(withRepeat(withTiming(1, { duration: stride, easing: Easing.linear }), -1, false));
-      else phase.set(withRepeat(withTiming(1, { duration: step, easing: Easing.inOut(Easing.sin) }), -1, true));
-      const W = sport === 'swim' ? 240 : tileW;
-      const start = W ? scrollX.get() % W : 0;
+      breath.set(withTiming(0, { duration: 250 }));
+      main.current?.resume();
+      buddy.current?.resume();
+      const start = loopW ? scrollX.get() % loopW : 0;
       scrollX.set(start);
-      scrollX.set(withRepeat(withTiming(start - W, { duration: sport === 'walk' ? walkScroll : scroll, easing: Easing.linear }), -1, false));
+      scrollX.set(withRepeat(withTiming(start - loopW, { duration: (loopW / (pxPerSec * speed)) * 1000, easing: Easing.linear }), -1, false));
     }
-  }, [resting, sits, sport, step, scroll, stride, walkScroll, tileW, phase, scrollX, restO, breath, z0, z1, z2]);
+  }, [resting, speed, pxPerSec, loopW, scrollX, breath]);
+
+  useEffect(() => {
+    if (!swim) return;
+    bob.set(withRepeat(withTiming(1, { duration: fast ? 650 : 900, easing: Easing.inOut(Easing.sin) }), -1, true));
+    return () => cancelAnimation(bob);
+  }, [swim, fast, bob]);
 
   const scrollStyle = useAnimatedStyle(() => ({ transform: [{ translateX: scrollX.get() }] }));
-  const moverStyle = useAnimatedStyle(() => ({ opacity: 1 - restO.get() }));
-  const bobH = height * t.bob;
-  const bobStyle = useAnimatedStyle(() => {
-    const p = phase.get();
-    if (sport === 'run') return { transform: [{ translateY: -bobH * p }, { rotate: `${3 - 4 * p}deg` }] };
-    if (sport === 'swim') return { transform: [{ translateY: -bobH * p + bobH / 2 }, { rotate: `${-3 + 6 * p}deg` }] };
-    if (sport === 'cycle') return { transform: [{ translateY: -bobH * p }] };
-    // Walk: the hips drop by exactly how much the standing leg's angle shortens it, so that foot
-    // stays on the ground. Lowest with legs spread, highest as they pass. Slight forward lean and sway.
-    const th = p * Math.PI * 2;
-    const a = ((SWING * Math.PI) / 180) * Math.abs(Math.sin(th));
-    return { transform: [{ translateY: legPx * (1 - Math.cos(a)) }, { rotate: `${1.5 + 0.8 * Math.sin(th * 2)}deg` }] };
-  });
-  // Legs swing in opposite phase; the leg rotating backwards is the planted one, moving with the ground.
-  const backLeg = useAnimatedStyle(() => ({ transform: [{ rotate: `${SWING * Math.sin(phase.get() * Math.PI * 2)}deg` }] }));
-  const frontLeg = useAnimatedStyle(() => ({ transform: [{ rotate: `${-SWING * Math.sin(phase.get() * Math.PI * 2)}deg` }] }));
-  const shadowStyle = useAnimatedStyle(() => {
-    const p = phase.get();
-    const k = sport === 'walk' ? Math.abs(Math.sin(p * Math.PI * 2)) : p;
-    return sport === 'walk' ? { transform: [{ scaleX: 0.9 + 0.12 * k }], opacity: 0.22 } : { transform: [{ scaleX: 1 - 0.14 * k }], opacity: 0.2 - 0.06 * k };
-  });
-  const restStyle = useAnimatedStyle(() => ({ opacity: restO.get() }));
-  const breathStyle = useAnimatedStyle(() => ({ transform: [{ scaleY: 1 + 0.022 * breath.get() }, { scaleX: 1 + 0.012 * breath.get() }] }));
-  const zFade = (v: number) => {
-    'worklet';
-    return { opacity: v < 0.3 ? v / 0.3 : 1 - (v - 0.3) / 0.7, transform: [{ translateX: 14 * v }, { translateY: 10 - 36 * v }] };
-  };
-  const zS0 = useAnimatedStyle(() => zFade(z0.get()));
-  const zS1 = useAnimatedStyle(() => zFade(z1.get()));
-  const zS2 = useAnimatedStyle(() => zFade(z2.get()));
+  const breathStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: 1 + 0.012 * breath.get() }, { scaleY: 1 + 0.025 * breath.get() }] }));
+  const bobH = height * 0.06;
+  const swimStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -bobH * bob.get() + bobH / 2 }, { rotate: `${-3 + 6 * bob.get()}deg` }] }));
 
   return (
-    <View style={[st.stage, { height, borderRadius: radius }, sport === 'swim' && { backgroundColor: '#7FCDF0' }]}>
-      {sport === 'swim' ? (
+    <View style={[st.stage, { height, borderRadius: radius }, swim && { backgroundColor: '#7FCDF0' }]}>
+      {swim ? (
         <Animated.View style={[st.lanes, scrollStyle]}>
           {[0.24, 0.5, 0.76].map((y) => (
             <View key={y} style={[st.lane, { top: height * y }]}>
@@ -145,57 +110,31 @@ export function SportScene({ sport, height, resting, fast = false, radius = 32, 
           <View style={[st.moon, { top: height * 0.2, width: height * 0.09, height: height * 0.09, borderRadius: height * 0.045 }]} />
         </View>
       ) : null}
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, moverStyle]}>
-        {sport === 'walk' ? (
-          <View style={[st.center, { bottom: height * GROUND, width: walkerW, height: walkerH, marginLeft: -walkerW / 2 }]}>
-            <Animated.View style={[st.shadow, shadowStyle]} />
-            <Animated.View style={[StyleSheet.absoluteFill, bobStyle]}>
-              <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: HIP_BACK }, backLeg]}>
-                <Image source={ART.legBack} style={StyleSheet.absoluteFill} contentFit="contain" />
-              </Animated.View>
-              <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: HIP_FRONT }, frontLeg]}>
-                <Image source={ART.legFront} style={StyleSheet.absoluteFill} contentFit="contain" />
-              </Animated.View>
-              <Image source={ART.body} style={StyleSheet.absoluteFill} contentFit="contain" />
-            </Animated.View>
-          </View>
-        ) : sport === 'run' ? (
-          <View style={[st.center, { bottom: height * GROUND, width: height * 0.58, height: height * 0.8, marginLeft: -height * 0.29 }]}>
-            <Animated.View style={[st.shadow, shadowStyle]} />
-            <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: '50% 100%' }, bobStyle]}>
-              <Image source={ART.runner} style={StyleSheet.absoluteFill} contentFit="contain" />
-            </Animated.View>
-          </View>
-        ) : sport === 'cycle' ? (
-          <View style={[st.center, { bottom: height * (GROUND - 0.01), width: height * 0.76, height: height * 0.78, marginLeft: -height * 0.38 }]}>
-            <Animated.View style={[st.shadow, { left: '4%', right: '4%' }, shadowStyle]} />
-            <Animated.View style={[StyleSheet.absoluteFill, bobStyle]}>
-              <Image source={ART.cyclist} style={StyleSheet.absoluteFill} contentFit="contain" />
-            </Animated.View>
-          </View>
-        ) : (
-          <View style={[st.center, { top: height * 0.3, width: height * 0.95, height: height * 0.48, marginLeft: -height * 0.5 }]}>
-            <Animated.View style={[StyleSheet.absoluteFill, bobStyle]}>
-              <Image source={ART.swimmer} style={StyleSheet.absoluteFill} contentFit="contain" />
-            </Animated.View>
-          </View>
-        )}
-      </Animated.View>
 
-      {sits ? (
-        <Animated.View pointerEvents="none" style={[st.center, { bottom: height * (GROUND - 0.02), width: height * 0.62, height: height * 0.62 * (520 / 512), marginLeft: -height * 0.31 }, restStyle]}>
-          <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: '60% 100%' }, breathStyle]}>
-            <Image source={ART.rest} style={StyleSheet.absoluteFill} contentFit="contain" />
+      {swim ? (
+        <View pointerEvents="none" style={[st.center, { top: height * 0.3, width: height * 0.95, height: height * 0.48, marginLeft: -height * 0.5 }]}>
+          <Animated.View style={[StyleSheet.absoluteFill, swimStyle]}>
+            <Image source={ART.swimmer} style={StyleSheet.absoluteFill} contentFit="contain" />
           </Animated.View>
-          <View style={st.zz}>
-            {[zS0, zS1, zS2].map((zs, i) => (
-              <Animated.Text key={i} style={[st.zText, { fontSize: 24 - i * 5 }, zs]}>
-                z
-              </Animated.Text>
-            ))}
-          </View>
-        </Animated.View>
-      ) : null}
+        </View>
+      ) : (
+        <>
+          {dog && sport !== 'cycle' ? (
+            <View pointerEvents="none" style={[st.center, { top: groundY - u * DOG.size * DOG.feet, width: u * DOG.size, height: u * DOG.size, marginLeft: u * DOG.left[sport] }]}>
+              <LottieView ref={buddy} source={LOTTIE.dog} autoPlay={!resting} loop speed={(sport === 'walk' ? 0.7 : 1) * speed} style={StyleSheet.absoluteFill} />
+            </View>
+          ) : null}
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              st.center,
+              { top: groundY - u * PLACE[sport].size * PLACE[sport].feet, width: u * PLACE[sport].size, height: u * PLACE[sport].size, marginLeft: u * (PLACE[sport].dx - PLACE[sport].size / 2), transformOrigin: '50% 80%' },
+              breathStyle,
+            ]}>
+            <LottieView ref={main} source={LOTTIE[sport]} autoPlay={!resting} loop speed={speed} style={StyleSheet.absoluteFill} />
+          </Animated.View>
+        </>
+      )}
     </View>
   );
 }
@@ -208,7 +147,4 @@ const st = StyleSheet.create({
   lane: { position: 'absolute', left: 0, height: 6, flexDirection: 'row', gap: 6 },
   buoy: { width: 54, height: 6, borderRadius: R.xs },
   center: { position: 'absolute', left: '50%' },
-  shadow: { position: 'absolute', left: '16%', right: '10%', bottom: '-2%', height: '6%', borderRadius: R.pill, backgroundColor: '#3C3278' },
-  zz: { position: 'absolute', right: '12%', top: '6%', flexDirection: 'row', gap: 2 },
-  zText: { fontFamily: F.heavy, color: C.white, textShadowColor: 'rgba(0,0,0,.25)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 2 } },
 });
