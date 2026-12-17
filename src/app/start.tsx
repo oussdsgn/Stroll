@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CardScene, Character } from '@/components/character';
 import { BoltIcon, CloseIcon } from '@/components/icons';
 import { IconTile, T, s } from '@/components/ui';
 import { Glass, GlassButton } from '@/components/glass';
@@ -35,6 +36,7 @@ export default function Start() {
 
   const card = (sport: Sport, bg: string, fg: string, sub: string, art: ReactNode) => (
     <Pressable key={sport} accessibilityRole="button" accessibilityLabel={`Start a ${SPORTS[sport].noun}`} onPress={() => go(sport)} style={({ pressed }) => [styles.card, { backgroundColor: bg }, pressed && { transform: [{ scale: 0.97 }] }]}>
+      <CardScene tint={bg} swim={sport === 'swim'} shift={{ walk: 0.3, run: 0.7, cycle: 0.5, swim: 0.2 }[sport]} />
       <T w="heavy" style={{ fontSize: TYPE.heading, color: fg }}>
         {SPORTS[sport].label}
       </T>
@@ -63,14 +65,10 @@ export default function Start() {
             'rgba(214,246,140,0.96)',
             C.ink,
             C.limeInk,
-            <View style={{ position: 'absolute', right: 8, bottom: 0, width: 74, height: 134 }}>
-              <Image source={require('@/assets/images/stroll/walker-leg-back.webp')} style={StyleSheet.absoluteFill} />
-              <Image source={require('@/assets/images/stroll/walker-leg-front.webp')} style={StyleSheet.absoluteFill} />
-              <Image source={require('@/assets/images/stroll/walker-body.webp')} style={StyleSheet.absoluteFill} />
-            </View>,
+            <Character kind="walk" height={108} style={{ position: 'absolute', right: 0, bottom: '12%' }} />,
           )}
-          {card('run', 'rgba(222,216,255,0.96)', C.ink, C.purpleInk, <Image source={require('@/assets/images/stroll/runner.webp')} contentFit="contain" style={{ position: 'absolute', right: 4, bottom: 4, width: 96, height: 124 }} />)}
-          {card('cycle', 'rgba(255,226,204,0.96)', C.ink, C.orangeInk, <Image source={require('@/assets/images/stroll/cyclist.webp')} contentFit="contain" style={{ position: 'absolute', right: -4, bottom: 4, width: 120, height: 118 }} />)}
+          {card('run', 'rgba(222,216,255,0.96)', C.ink, C.purpleInk, <Character kind="run" height={112} style={{ position: 'absolute', right: -4, bottom: '12%' }} />)}
+          {card('cycle', 'rgba(255,226,204,0.96)', C.ink, C.orangeInk, <Character kind="cycle" height={96} style={{ position: 'absolute', right: 2, bottom: '11%' }} />)}
           {card('swim', 'rgba(208,237,251,0.96)', C.ink, C.skyInk, <Image source={require('@/assets/images/stroll/swimmer.webp')} contentFit="contain" style={{ position: 'absolute', right: -10, bottom: 14, width: 160, height: 80 }} />)}
         </View>
         {c.sport !== 'any' ? (

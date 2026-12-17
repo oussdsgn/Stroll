@@ -1,9 +1,9 @@
-import { Image } from 'expo-image';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CharacterAvatar } from '@/components/character';
 import { HeartIcon, UserIcon } from '@/components/icons';
 import { usePending } from '@/components/use-pending';
 import { IconTile, Pill, SectionHead, T, Toggle } from '@/components/ui';
@@ -54,7 +54,7 @@ export default function Profile() {
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: TAB_SPACE + insets.bottom + 8 }} keyboardShouldPersistTaps="handled">
       <View style={[styles.top, { paddingTop: insets.top + 24 }]}>
         <View style={styles.avatar}>
-          <Image source={require('@/assets/images/stroll/cheer.jpg')} style={{ width: 220, height: 220, marginLeft: -70, marginTop: -20 }} />
+          <CharacterAvatar size={72} />
         </View>
         <View style={{ flex: 1 }}>
           <T w="heavy" style={{ color: C.white, fontSize: TYPE.title }} numberOfLines={1}>

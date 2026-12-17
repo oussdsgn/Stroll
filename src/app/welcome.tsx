@@ -5,16 +5,18 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CardScene, Character } from '@/components/character';
 import { ArrowIcon, StepsIcon } from '@/components/icons';
 import { BigButton, T } from '@/components/ui';
 import { BlurredPark, GlassScreen } from '@/components/glass';
 import { C, F, G, R, TYPE } from '@/constants/theme';
 import { useStroll } from '@/lib/store';
 
-function Tile({ v, bg, tag, tagBg, tilt, children }: { v: SharedValue<number>; bg: string; tag: string; tagBg: string; tilt: number; children: ReactNode }) {
+function Tile({ v, bg, tag, tagBg, tilt, swim = false, shift, children }: { v: SharedValue<number>; bg: string; tag: string; tagBg: string; tilt: number; swim?: boolean; shift?: number; children: ReactNode }) {
   const a = useAnimatedStyle(() => ({ transform: [{ rotate: `${tilt}deg` }, { translateY: -8 * v.get() }] }));
   return (
     <Animated.View style={[styles.tile, { backgroundColor: bg }, a]}>
+      <CardScene tint={bg} swim={swim} shift={shift} />
       <View style={[styles.tag, { backgroundColor: tagBg }]}>
         <T w="heavy" style={{ color: C.white, fontSize: TYPE.label }}>
           {tag}
@@ -58,17 +60,15 @@ export default function Welcome() {
 
         <View style={styles.grid}>
           <Tile v={v0} bg={C.lime} tag="Walk" tagBg={C.ink} tilt={-2}>
-            <Image source={require('@/assets/images/stroll/walker-body.webp')} style={{ position: 'absolute', right: 18, bottom: 0, width: 76, height: 138 }} />
-            <Image source={require('@/assets/images/stroll/walker-leg-back.webp')} style={{ position: 'absolute', right: 18, bottom: 0, width: 76, height: 138 }} />
-            <Image source={require('@/assets/images/stroll/walker-leg-front.webp')} style={{ position: 'absolute', right: 18, bottom: 0, width: 76, height: 138 }} />
+            <Character kind="walk" height={124} style={{ position: 'absolute', right: 12, bottom: '12%' }} />
           </Tile>
-          <Tile v={v1} bg={C.lavender} tag="Run" tagBg={C.purple} tilt={2}>
-            <Image source={require('@/assets/images/stroll/runner.webp')} contentFit="contain" style={{ position: 'absolute', right: 10, bottom: 6, width: 100, height: 132 }} />
+          <Tile v={v1} bg={C.lavender} tag="Run" tagBg={C.purple} tilt={2} shift={0.7}>
+            <Character kind="run" height={116} style={{ position: 'absolute', right: 0, bottom: '12%' }} />
           </Tile>
-          <Tile v={v2} bg={C.orangeSoft} tag="Cycle" tagBg={C.orange} tilt={2}>
-            <Image source={require('@/assets/images/stroll/cyclist.webp')} contentFit="contain" style={{ position: 'absolute', right: 0, bottom: 6, width: 124, height: 124 }} />
+          <Tile v={v2} bg={C.orangeSoft} tag="Cycle" tagBg={C.orange} tilt={2} shift={0.5}>
+            <Character kind="cycle" height={98} style={{ position: 'absolute', right: 2, bottom: '11%' }} />
           </Tile>
-          <Tile v={v3} bg={C.skySoft} tag="Swim" tagBg={C.sky} tilt={-2}>
+          <Tile v={v3} bg={C.skySoft} tag="Swim" tagBg={C.sky} tilt={-2} swim>
             <Image source={require('@/assets/images/stroll/swimmer.webp')} contentFit="contain" style={{ position: 'absolute', right: -8, bottom: 22, width: 160, height: 82 }} />
           </Tile>
         </View>

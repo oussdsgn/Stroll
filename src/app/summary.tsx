@@ -1,9 +1,9 @@
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Character, CharacterAvatar } from '@/components/character';
 import { BlurredPark, Glass, GlassButton, GlassScreen } from '@/components/glass';
 import { Confetti } from '@/components/confetti';
 import { BackIcon, ExpandIcon } from '@/components/icons';
@@ -13,12 +13,6 @@ import { C, frost, R, TYPE } from '@/constants/theme';
 import { fmt, levelTitle, mmss, pace, sessionTitle, speedKmh, SPORTS, swimPace, type Session } from '@/lib/game';
 import { useStroll } from '@/lib/store';
 
-const ART: Record<Session['sport'], number> = {
-  walk: require('@/assets/images/stroll/walker-rest.webp'),
-  run: require('@/assets/images/stroll/runner.webp'),
-  cycle: require('@/assets/images/stroll/cyclist.webp'),
-  swim: require('@/assets/images/stroll/swimmer.webp'),
-};
 
 function stats(x: Session): [string, string, string?][] {
   const dist: [string, string, string?] = x.sport === 'swim' ? ['Laps', String(x.laps)] : ['Distance', (x.meters / 1000).toFixed(2), 'km'];
@@ -81,7 +75,7 @@ export default function Summary() {
           </View>
         ) : (
           <View style={{ height: 300 + insets.top, backgroundColor: meta.soft, alignItems: 'center', justifyContent: 'center', paddingTop: insets.top }}>
-            <Image source={ART[x.sport]} contentFit="contain" style={{ width: 260, height: 200 }} />
+            <Character kind={x.sport} height={x.sport === 'swim' ? 110 : 190} />
           </View>
         )}
         <View style={[styles.back, { top: insets.top + 14 }]}>
@@ -101,7 +95,7 @@ export default function Summary() {
               </T>
             </View>
             <View style={styles.avatar}>
-              <Image source={require('@/assets/images/stroll/cheer.jpg')} style={{ width: 100, height: 100, marginLeft: -13, marginTop: -6 }} />
+              <CharacterAvatar size={68} />
             </View>
           </View>
 

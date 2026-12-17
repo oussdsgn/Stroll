@@ -80,7 +80,7 @@ export function GlassButton({ label, onPress, children, size = 46, tone = 'light
   );
 }
 
-const PARK = require('@/assets/images/stroll/park-loop.jpg');
+const PARK = require('@/assets/images/stroll/autumn-park.jpg');
 
 /** The park, heavily blurred: the backdrop for screens without a scene. `shift` picks which part. */
 export function BlurredPark({ shift = 0.3 }: { shift?: number }) {

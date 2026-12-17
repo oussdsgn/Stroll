@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Character, CharacterAvatar } from '@/components/character';
 import { CountUp } from '@/components/count-up';
 import { BlurredPark, Glass, GlassButton, GlassScreen } from '@/components/glass';
 import { ArrowIcon, BellIcon, BoltIcon, FlameIcon } from '@/components/icons';
@@ -16,33 +17,18 @@ import { useStroll } from '@/lib/store';
 import { useNow } from '@/lib/use-now';
 
 const ART = {
-  park: require('@/assets/images/stroll/park-loop.jpg'),
-  body: require('@/assets/images/stroll/walker-body.webp'),
-  legBack: require('@/assets/images/stroll/walker-leg-back.webp'),
-  legFront: require('@/assets/images/stroll/walker-leg-front.webp'),
-  avatar: require('@/assets/images/stroll/cheer.jpg'),
-  run: require('@/assets/images/stroll/runner.webp'),
-  cycle: require('@/assets/images/stroll/cyclist.webp'),
-  swim: require('@/assets/images/stroll/swimmer.webp'),
-  walk: require('@/assets/images/stroll/walker-rest.webp'),
+  park: require('@/assets/images/stroll/autumn-park.jpg'),
 };
-const WALK_RATIO = 407 / 225;
 
 /** The park with the walker standing on the path: Home's backdrop, which the glass refracts. */
 function HomeScene({ sceneH, winW }: { sceneH: number; winW: number }) {
-  const walkerH = sceneH * 0.5;
-  const walkerW = walkerH / WALK_RATIO;
+  const walkerH = sceneH * 0.46;
   return (
     <>
       <BlurredPark shift={0.25} />
       <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: sceneH, overflow: 'hidden' }}>
-        <Image source={ART.park} style={{ position: 'absolute', left: -sceneH * 1.23, top: 0, width: sceneH * 4, height: sceneH }} />
-        <View style={{ position: 'absolute', left: winW * 0.58, top: sceneH * 0.885 - walkerH, width: walkerW, height: walkerH }}>
-          <View style={styles.shadow} />
-          <Image source={ART.legBack} style={[StyleSheet.absoluteFill, { transformOrigin: '43.3% 68.3%', transform: [{ rotate: '5deg' }] }]} contentFit="contain" />
-          <Image source={ART.legFront} style={[StyleSheet.absoluteFill, { transformOrigin: '60% 68.3%', transform: [{ rotate: '-4deg' }] }]} contentFit="contain" />
-          <Image source={ART.body} style={StyleSheet.absoluteFill} contentFit="contain" />
-        </View>
+        <Image source={ART.park} style={{ position: 'absolute', left: -sceneH * 0.2, top: 0, width: sceneH * (1323 / 900), height: sceneH }} />
+        <Character kind="walk" height={walkerH} style={{ position: 'absolute', left: winW * 0.56, top: sceneH * 0.86 - walkerH }} />
       </View>
     </>
   );
@@ -83,7 +69,7 @@ export default function Home() {
             <Pressable accessibilityRole="button" accessibilityLabel="Your profile" onPress={() => router.navigate('/profile')}>
               <Glass radius={R.pill} interactive style={[s.row, { gap: 10, padding: 4, paddingRight: 16 }]}>
                 <View style={styles.avatar}>
-                  <Image source={ART.avatar} style={{ width: 122, height: 122, marginLeft: -41, marginTop: -10 }} />
+                  <CharacterAvatar size={40} />
                 </View>
                 <View>
                   <T style={{ fontSize: TYPE.micro, color: C.muted }}>{h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}</T>
@@ -185,7 +171,7 @@ export default function Home() {
                 <RouteMap route={last.route} height={64} width={64} color={SPORTS[last.sport].color} radius={R.md} />
               ) : (
                 <View style={[styles.recentArt, { backgroundColor: SPORTS[last.sport].soft }]}>
-                  <Image source={ART[last.sport]} contentFit="contain" style={{ width: 56, height: 56 }} />
+                  <Character kind={last.sport} height={last.sport === 'swim' ? 26 : 50} play={false} />
                 </View>
               )}
               <View style={{ flex: 1 }}>
@@ -248,5 +234,4 @@ const styles = StyleSheet.create({
   recent: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8 },
   recentArt: { width: 64, height: 64, borderRadius: R.md, alignItems: 'center', justifyContent: 'center' },
   sportDot: { width: 20, height: 20, borderRadius: R.pill, alignItems: 'center', justifyContent: 'center' },
-  shadow: { position: 'absolute', left: '14%', right: '8%', bottom: '-3%', height: '7%', borderRadius: R.pill, backgroundColor: 'rgba(60,50,120,0.22)' },
 });

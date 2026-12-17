@@ -8,7 +8,7 @@ import { C, R } from '@/constants/theme';
 import type { Sport } from '@/lib/game';
 
 const ART = {
-  park: require('@/assets/images/stroll/park-loop.jpg'),
+  park: require('@/assets/images/stroll/autumn-park.jpg'),
   swimmer: require('@/assets/images/stroll/swimmer.webp'),
 };
 // One character for walking, running and cycling (LottieFiles animations, recoloured purple and lime;
@@ -19,7 +19,7 @@ const LOTTIE = {
   cycle: require('@/assets/lottie/cycle.json'),
   dog: require('@/assets/lottie/dog.json'),
 };
-const PARK_RATIO = 4; // the park strip is 4× wider than tall and repeats seamlessly
+const PARK_RATIO = 1323 / 900; // the autumn park strip's width to height; it repeats seamlessly
 
 /**
  * Where each animation sits, in units of the stage's "scale" (its height, or 3/4 of its width on a
@@ -33,7 +33,7 @@ const PLACE: Record<'walk' | 'run' | 'cycle', { size: number; dx: number; feet: 
   cycle: { size: 1.048, dx: -0.088, feet: 0.88, scroll: 0.64 },
 };
 const DOG = { size: 0.472, feet: 0.68, left: { walk: -0.66, run: -0.74 } };
-const GROUND = 0.88; // the park art's path, as a share of the stage height
+const GROUND = 0.86; // the park's paved path, as a share of the stage height
 const FAST = 1.45;
 
 /**
