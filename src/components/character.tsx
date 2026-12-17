@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import LottieView from 'lottie-react-native';
+import { useEffect, useState } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import type { Sport } from '@/lib/game';
@@ -10,7 +11,18 @@ export const CHARACTER_LOTTIE = {
   cycle: require('@/assets/lottie/cycle.json'),
   dog: require('@/assets/lottie/dog.json'),
 };
-const SWIMMER = require('@/assets/images/stroll/swimmer.webp');
+// Front crawl: four frames of the same character (drawn with Recraft from his poses), lined up on his
+// body and played as a loop. Each frame is 725×277; the water is left out so the scene shows its own.
+const SWIM_FRAMES = [
+  require('@/assets/images/stroll/swim-0.webp'),
+  require('@/assets/images/stroll/swim-1.webp'),
+  require('@/assets/images/stroll/swim-2.webp'),
+  require('@/assets/images/stroll/swim-3.webp'),
+];
+const SWIM_RATIO = 725 / 277;
+/** The swimmer within his frame (shares of the frame), and where the waterline crosses him. */
+export const SWIM_BOX = { top: 0.17, bottom: 0.924, left: 0.099, right: 0.924, water: 0.64 };
+const SWIM_MS = 220; // one frame; a stroke cycle is four
 
 /**
  * Where the figure sits inside each animation's square canvas (shares of the canvas, measured over
@@ -25,7 +37,7 @@ const BOX: Record<'walk' | 'run' | 'cycle' | 'dog', { top: number; bottom: numbe
 
 /** Width of the box `Character` takes up for a figure of the given height. */
 export function characterWidth(kind: Sport | 'dog', height: number) {
-  if (kind === 'swim') return height * 1.97;
+  if (kind === 'swim') return (height / (SWIM_BOX.bottom - SWIM_BOX.top)) * SWIM_RATIO * (SWIM_BOX.right - SWIM_BOX.left);
   const b = BOX[kind];
   return (height / (b.bottom - b.top)) * (b.right - b.left);
 }
@@ -36,12 +48,7 @@ export function characterWidth(kind: Sport | 'dog', height: number) {
  */
 export function Character({ kind, height, play = true, speed = 1, style }: { kind: Sport | 'dog'; height: number; play?: boolean; speed?: number; style?: StyleProp<ViewStyle> }) {
   const width = characterWidth(kind, height);
-  if (kind === 'swim')
-    return (
-      <View pointerEvents="none" style={[{ width, height }, style]}>
-        <Image source={SWIMMER} contentFit="contain" style={{ width, height }} />
-      </View>
-    );
+  if (kind === 'swim') return <Swimmer height={height} width={width} play={play} speed={speed} style={style} />;
   const b = BOX[kind];
   const canvas = height / (b.bottom - b.top);
   return (
@@ -78,6 +85,30 @@ export function CardScene({ tint, swim = false, shift = 0.3 }: { tint: string; s
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>
       <Image source={swim ? CARD_LAKE : CARD_PARK} contentFit="cover" contentPosition={{ left: `${Math.round(shift * 100)}%`, top: '50%' }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
       <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: tint, opacity: 0.58 }} />
+    </View>
+  );
+}
+
+/** The four swim frames stacked, showing one at a time; all stay loaded so the loop never flickers. */
+function Swimmer({ height, width, play, speed, style }: { height: number; width: number; play: boolean; speed: number; style?: StyleProp<ViewStyle> }) {
+  const [frame, setFrame] = useState(0);
+  useEffect(() => {
+    if (!play) return;
+    const id = setInterval(() => setFrame((f) => (f + 1) % SWIM_FRAMES.length), SWIM_MS / speed);
+    return () => clearInterval(id);
+  }, [play, speed]);
+  const fh = height / (SWIM_BOX.bottom - SWIM_BOX.top);
+  const fw = fh * SWIM_RATIO;
+  return (
+    <View pointerEvents="none" style={[{ width, height, overflow: 'visible' }, style]}>
+      {SWIM_FRAMES.map((src, i) => (
+        <Image
+          key={i}
+          source={src}
+          contentFit="contain"
+          style={{ position: 'absolute', width: fw, height: fh, top: -SWIM_BOX.top * fh, left: -SWIM_BOX.left * fw, opacity: i === (play ? frame : 0) ? 1 : 0 }}
+        />
+      ))}
     </View>
   );
 }

@@ -171,7 +171,7 @@ export default function Home() {
                 <RouteMap route={last.route} height={64} width={64} color={SPORTS[last.sport].color} radius={R.md} />
               ) : (
                 <View style={[styles.recentArt, { backgroundColor: SPORTS[last.sport].soft }]}>
-                  <Character kind={last.sport} height={last.sport === 'swim' ? 26 : 50} play={false} />
+                  <Character kind={last.sport} height={last.sport === 'swim' ? 18 : 50} play={false} />
                 </View>
               )}
               <View style={{ flex: 1 }}>

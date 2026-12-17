@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -69,7 +68,7 @@ export default function Welcome() {
             <Character kind="cycle" height={98} style={{ position: 'absolute', right: 2, bottom: '11%' }} />
           </Tile>
           <Tile v={v3} bg={C.skySoft} tag="Swim" tagBg={C.sky} tilt={-2} swim>
-            <Image source={require('@/assets/images/stroll/swimmer.webp')} contentFit="contain" style={{ position: 'absolute', right: -8, bottom: 22, width: 160, height: 82 }} />
+            <Character kind="swim" height={58} style={{ position: 'absolute', right: -10, bottom: '30%' }} />
           </Tile>
         </View>
 

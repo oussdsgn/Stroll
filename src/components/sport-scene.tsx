@@ -4,12 +4,14 @@ import { useEffect, useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
+import Svg, { Path } from 'react-native-svg';
+
+import { Character, characterWidth } from '@/components/character';
 import { C, R } from '@/constants/theme';
 import type { Sport } from '@/lib/game';
 
 const ART = {
   park: require('@/assets/images/stroll/autumn-park.jpg'),
-  swimmer: require('@/assets/images/stroll/swimmer.webp'),
 };
 // One character for walking, running and cycling (LottieFiles animations, recoloured purple and lime;
 // the cycling one is built from the same character's run), plus a dog that trots along.
@@ -35,11 +37,12 @@ const PLACE: Record<'walk' | 'run' | 'cycle', { size: number; dx: number; feet: 
 const DOG = { size: 0.472, feet: 0.68, left: { walk: -0.66, run: -0.74 } };
 const GROUND = 0.86; // the park's paved path, as a share of the stage height
 const FAST = 1.45;
+const WATER = 0.5; // swimming: the pool's surface, as a share of the stage height
 
 /**
  * The live-workout stage. While moving, the character plays its loop and the park scrolls past,
- * both faster at a fast pace; resting pauses them and the character breathes. Swimming keeps the
- * drawn swimmer over scrolling lane ropes.
+ * both faster at a fast pace; resting pauses them and the character breathes. Swimming plays the
+ * same character's front-crawl loop at the surface of a pool, with lane ropes and the water moving past.
  */
 export function SportScene({ sport, height, resting, fast = false, radius = 32, night = false, dog = true }: { sport: Sport; height: number; resting: boolean; fast?: boolean; radius?: number; night?: boolean; dog?: boolean }) {
   const { width } = useWindowDimensions();
@@ -83,13 +86,19 @@ export function SportScene({ sport, height, resting, fast = false, radius = 32, 
   const scrollStyle = useAnimatedStyle(() => ({ transform: [{ translateX: scrollX.get() }] }));
   const breathStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: 1 + 0.012 * breath.get() }, { scaleY: 1 + 0.025 * breath.get() }] }));
   const bobH = height * 0.06;
-  const swimStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -bobH * bob.get() + bobH / 2 }, { rotate: `${-3 + 6 * bob.get()}deg` }] }));
+  const swimStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -bobH * bob.get() + bobH / 2 }] }));
+  // Swimming: the waterline sits halfway down; the swimmer is sized to the stage's width.
+  const waterY = height * WATER;
+  const swimH = Math.min(width * 0.27, height * 0.35);
+  const swimW = characterWidth('swim', swimH);
+  const wavePath = Array.from({ length: Math.ceil((width + loopW) / 10) + 1 }, (_, i) => `${i ? 'L' : 'M'}${i * 10},${(8 + 4 * Math.sin((i * 10 * 2 * Math.PI) / 60)).toFixed(1)}`).join(' ');
 
   return (
-    <View style={[st.stage, { height, borderRadius: radius }, swim && { backgroundColor: '#7FCDF0' }]}>
+    <View style={[st.stage, { height, borderRadius: radius }, swim && { backgroundColor: '#CFF0FB' }]}>
+      {swim ? <View style={[st.pool, { top: waterY }]} /> : null}
       {swim ? (
         <Animated.View style={[st.lanes, scrollStyle]}>
-          {[0.24, 0.5, 0.76].map((y) => (
+          {[0.14, 0.3].map((y) => (
             <View key={y} style={[st.lane, { top: height * y }]}>
               {Array.from({ length: 40 }, (_, i) => (
                 <View key={i} style={[st.buoy, { backgroundColor: i % 4 === 0 ? '#F0568B' : C.white }]} />
@@ -112,11 +121,18 @@ export function SportScene({ sport, height, resting, fast = false, radius = 32, 
       ) : null}
 
       {swim ? (
-        <View pointerEvents="none" style={[st.center, { top: height * 0.3, width: height * 0.95, height: height * 0.48, marginLeft: -height * 0.5 }]}>
-          <Animated.View style={[StyleSheet.absoluteFill, swimStyle]}>
-            <Image source={ART.swimmer} style={StyleSheet.absoluteFill} contentFit="contain" />
+        <>
+          <Animated.View pointerEvents="none" style={[st.center, { top: waterY - swimH * 0.623, marginLeft: -swimW * 0.5 }, swimStyle]}>
+            <Character kind="swim" height={swimH} play={!resting} speed={speed} />
           </Animated.View>
-        </View>
+          {/* the water in front of him, so his body sits in it, and its moving surface */}
+          <View pointerEvents="none" style={[st.front, { top: waterY + 6 }]} />
+          <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: waterY - 8, width: width + loopW, height: 16 }, scrollStyle]}>
+            <Svg width={width + loopW} height={16}>
+              <Path d={wavePath} stroke={C.white} strokeWidth={3} fill="none" />
+            </Svg>
+          </Animated.View>
+        </>
       ) : (
         <>
           {dog && sport !== 'cycle' ? (
@@ -144,6 +160,8 @@ const st = StyleSheet.create({
   moon: { position: 'absolute', right: '14%', backgroundColor: '#FFF6D8', shadowColor: '#FFF0C8', shadowOpacity: 0.8, shadowRadius: 24, shadowOffset: { width: 0, height: 0 } },
   park: { position: 'absolute', left: 0, top: 0, flexDirection: 'row' },
   lanes: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 2400 },
+  pool: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#5DBDE9' },
+  front: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(124,207,242,0.45)' },
   lane: { position: 'absolute', left: 0, height: 6, flexDirection: 'row', gap: 6 },
   buoy: { width: 54, height: 6, borderRadius: R.xs },
   center: { position: 'absolute', left: '50%' },

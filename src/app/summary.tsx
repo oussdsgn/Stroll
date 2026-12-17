@@ -75,7 +75,7 @@ export default function Summary() {
           </View>
         ) : (
           <View style={{ height: 300 + insets.top, backgroundColor: meta.soft, alignItems: 'center', justifyContent: 'center', paddingTop: insets.top }}>
-            <Character kind={x.sport} height={x.sport === 'swim' ? 110 : 190} />
+            <Character kind={x.sport} height={x.sport === 'swim' ? 86 : 190} />
           </View>
         )}
         <View style={[styles.back, { top: insets.top + 14 }]}>

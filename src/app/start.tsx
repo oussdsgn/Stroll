@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
@@ -69,7 +68,7 @@ export default function Start() {
           )}
           {card('run', 'rgba(222,216,255,0.96)', C.ink, C.purpleInk, <Character kind="run" height={112} style={{ position: 'absolute', right: -4, bottom: '12%' }} />)}
           {card('cycle', 'rgba(255,226,204,0.96)', C.ink, C.orangeInk, <Character kind="cycle" height={96} style={{ position: 'absolute', right: 2, bottom: '11%' }} />)}
-          {card('swim', 'rgba(208,237,251,0.96)', C.ink, C.skyInk, <Image source={require('@/assets/images/stroll/swimmer.webp')} contentFit="contain" style={{ position: 'absolute', right: -10, bottom: 14, width: 160, height: 80 }} />)}
+          {card('swim', 'rgba(208,237,251,0.96)', C.ink, C.skyInk, <Character kind="swim" height={58} style={{ position: 'absolute', right: -12, bottom: '28%' }} />)}
         </View>
         {c.sport !== 'any' ? (
           <Pressable accessibilityRole="button" onPress={() => go(c.sport as Sport)} style={styles.chal}>
