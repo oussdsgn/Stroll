@@ -1,6 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Linking, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable } from '@/components/press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CharacterAvatar } from '@/components/character';
@@ -214,7 +215,7 @@ function Stepper({ label, value, onDown, onUp, last }: { label: string; value: s
 }
 
 const styles = StyleSheet.create({
-  top: { backgroundColor: C.purple, borderBottomLeftRadius: R.sheet, borderBottomRightRadius: R.sheet, paddingHorizontal: 20, paddingBottom: 64, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  top: { backgroundColor: C.purpleDeep, borderBottomLeftRadius: R.sheet, borderBottomRightRadius: R.sheet, paddingHorizontal: 20, paddingBottom: 64, flexDirection: 'row', alignItems: 'center', gap: 14 },
   avatar: { width: 80, height: 80, borderRadius: R.pill, borderWidth: 4, borderColor: C.white, backgroundColor: C.lime, overflow: 'hidden' },
   stats: { flexDirection: 'row', backgroundColor: G.frostHi, borderWidth: 1, borderColor: C.white, borderRadius: R.lg, paddingVertical: 14, paddingHorizontal: 6, ...shadow },
   card: { ...frost, borderRadius: R.lg, paddingHorizontal: 14 },

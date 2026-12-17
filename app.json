@@ -7,6 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "stroll",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#CFC7F4",
     "ios": {
       "bundleIdentifier": "com.oussdsgn.stroll",
       "supportsTablet": false,

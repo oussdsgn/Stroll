@@ -1,8 +1,10 @@
 import * as Haptics from 'expo-haptics';
+import { StatusBar } from 'expo-status-bar';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable } from '@/components/press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -374,26 +376,22 @@ export default function Live() {
             <GlassButton label={live.paused ? 'Resume' : 'Pause'} size={84} tone={th.main} onPress={togglePause}>
               {live.paused ? <PlayIcon size={30} color={th.mainFg} /> : <PauseIcon color={th.mainFg} />}
             </GlassButton>
-            {sport === 'run' ? (
-              <GlassButton label="Finish the workout" size={58} tone="dark" onPress={onFinish}>
-                <StopIcon color={C.lime} />
-              </GlassButton>
-            ) : (
-              <Pressable accessibilityRole="button" accessibilityLabel="Finish the workout" onPress={onFinish} style={({ pressed }) => [styles.stop, pressed && { transform: [{ scale: 0.94 }] }]}>
-                <StopIcon color={C.lime} />
-              </Pressable>
-            )}
+            <Pressable accessibilityRole="button" accessibilityLabel="Finish the workout" onPress={onFinish} style={({ pressed }) => [styles.stop, sport === 'run' && styles.stopOnNight, pressed && { transform: [{ scale: 0.94 }] }]}>
+              <StopIcon color={C.lime} />
+            </Pressable>
           </View>
           <T w="semi" style={{ color: th.sub, fontSize: TYPE.label, textAlign: 'center', lineHeight: 17, paddingHorizontal: 8 }}>
             {note}
           </T>
         </ScrollView>
       </Glass>
+      <StatusBar style={sport === 'run' ? 'light' : 'dark'} />
     </GlassScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  stopOnNight: { borderWidth: 2, borderColor: 'rgba(255,255,255,0.55)' }, // keeps 3:1 against the night sheet
   cheerWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   cheer: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
   stageTop: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

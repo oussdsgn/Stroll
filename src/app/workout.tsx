@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackIcon, CloseIcon } from '@/components/icons';
@@ -20,7 +21,8 @@ export default function Workout() {
   const meta = SPORTS[sport];
   const months = monthlyTotals(state, sport, 8);
   const metric = (m: (typeof months)[number]) => (sport === 'swim' ? m.meters : m.meters / 1000);
-  const max = Math.max(...months.map(metric), 0.001);
+  // floor the scale so a month that rounds to 0.0 never draws a full bar
+  const max = Math.max(...months.map(metric), sport === 'swim' ? 500 : 5);
   const [picked, setPicked] = useState(7);
   const sel = months[picked];
   const plans = state.plans.filter((p) => p.at > now - 3_600_000);

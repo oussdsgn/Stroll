@@ -45,7 +45,7 @@ export default function Welcome() {
   };
 
   return (
-    <GlassScreen bg={C.purple} backdrop={<><BlurredPark shift={0.3} /><View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(110,94,240,0.72)' }} /></>}>
+    <GlassScreen bg={C.purple} backdrop={<><BlurredPark shift={0.3} /><View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(91,75,214,0.88)' }} /></>}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: insets.bottom + 24, paddingHorizontal: 20, gap: 16 }} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -61,7 +61,7 @@ export default function Welcome() {
           <Tile v={v0} bg={C.lime} tag="Walk" tagBg={C.ink} tilt={-2}>
             <Character kind="walk" height={124} style={{ position: 'absolute', right: 12, bottom: '12%' }} />
           </Tile>
-          <Tile v={v1} bg={C.lavender} tag="Run" tagBg={C.purple} tilt={2} shift={0.7}>
+          <Tile v={v1} bg={C.lavender} tag="Run" tagBg={C.purpleDeep} tilt={2} shift={0.7}>
             <Character kind="run" height={116} style={{ position: 'absolute', right: 0, bottom: '12%' }} />
           </Tile>
           <Tile v={v2} bg={C.orangeSoft} tag="Cycle" tagBg={C.orange} tilt={2} shift={0.5}>
@@ -86,7 +86,7 @@ export default function Welcome() {
             value={name}
             onChangeText={setName}
             placeholder="What should we call you?"
-            placeholderTextColor="#C9C1FF"
+            placeholderTextColor={C.lavender}
             maxLength={20}
             autoComplete="given-name"
             returnKeyType="go"
@@ -110,5 +110,5 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 6 },
   tile: { width: '47.5%', height: 168, borderRadius: R.lg, overflow: 'hidden', borderWidth: 1, borderColor: G.rimSoft },
   tag: { position: 'absolute', left: 12, top: 12, borderRadius: R.pill, paddingHorizontal: 10, paddingVertical: 4, zIndex: 2 },
-  input: { height: 54, borderRadius: R.pill, backgroundColor: 'rgba(255,255,255,.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', paddingHorizontal: 20, fontFamily: F.bold, fontSize: TYPE.body, color: C.white },
+  input: { height: 54, borderRadius: R.pill, backgroundColor: 'rgba(23,23,43,0.18)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', paddingHorizontal: 20, fontFamily: F.bold, fontSize: TYPE.body, color: C.white },
 });

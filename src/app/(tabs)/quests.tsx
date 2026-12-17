@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BoltIcon, FlagIcon, FlameIcon, LockIcon, MountainIcon, StarIcon, StepsIcon } from '@/components/icons';
@@ -159,7 +160,7 @@ export default function Quests() {
 }
 
 const styles = StyleSheet.create({
-  level: { backgroundColor: C.purple, borderRadius: R.md, padding: 14, flexDirection: 'row', gap: 14, alignItems: 'center' },
+  level: { backgroundColor: C.purpleDeep, borderRadius: R.md, padding: 14, flexDirection: 'row', gap: 14, alignItems: 'center' },
   lvBadge: { width: 62, height: 62, borderRadius: R.md, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
   card: { ...frost, borderRadius: R.lg, paddingHorizontal: 14, paddingVertical: 12 },
   day: { width: 34, height: 34, borderRadius: R.pill },

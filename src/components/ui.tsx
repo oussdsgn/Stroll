@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import { Pressable } from '@/components/press';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { C, F, R, TYPE } from '@/constants/theme';
@@ -69,7 +70,7 @@ export function IconTile({ bg, children, size = 40, radius = 14 }: { bg: string;
  */
 export function BigButton({ label, onPress, icon, variant = 'lime', style, disabled = false, loading = false, loadingLabel }: { label: string; onPress: PressHandler; icon?: ReactNode; variant?: 'lime' | 'dark' | 'purple' | 'white'; style?: StyleProp<ViewStyle>; disabled?: boolean; loading?: boolean; loadingLabel?: string }) {
   const [busy, press] = usePending(onPress, loading);
-  const bg = { lime: C.lime, dark: C.ink, purple: C.purple, white: C.white }[variant];
+  const bg = { lime: C.lime, dark: C.ink, purple: C.purpleDeep, white: C.white }[variant];
   const fg = variant === 'lime' || variant === 'white' ? C.ink : C.white;
   return (
     <Pressable

@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Wave } from '@/components/charts';
@@ -22,7 +23,7 @@ export default function Activity() {
   const now = useNow();
   const [period, setPeriod] = useState<Period>('week');
   const buckets = activeBuckets(state, period);
-  const max = Math.max(...buckets.map((b) => b.mins), 1);
+  const max = Math.max(...buckets.map((b) => b.mins), 30); // floor: seconds of activity stay a stub
   const since = now - SPAN[period] * 86_400_000;
   const inPeriod = state.sessions.filter((x) => x.start >= since);
   const totKm = inPeriod.reduce((a, x) => a + x.meters, 0) / 1000;
@@ -92,11 +93,16 @@ export default function Activity() {
           ))}
         </View>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-          {[`${totKm.toFixed(1)} km`, `${fmt(totKcal)} kcal`, mmss(totSecs)].map((v) => (
-            <View key={v} style={styles.sumPill}>
+          {[
+            ['Distance', `${totKm.toFixed(1)} km`],
+            ['Calories', `${fmt(totKcal)} kcal`],
+            ['Time', mmss(totSecs)],
+          ].map(([k, v]) => (
+            <View key={k} style={styles.sumPill}>
               <T w="heavy" style={{ fontSize: TYPE.label }}>
                 {v}
               </T>
+              <T style={{ fontSize: TYPE.micro, color: C.muted }}>{k}</T>
             </View>
           ))}
         </View>

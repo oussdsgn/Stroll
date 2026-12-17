@@ -60,9 +60,9 @@ export type GlassTone = 'light' | 'sheet' | 'purple' | 'lime' | 'sky' | 'dark' |
 export const GLASS_TONES: Record<GlassTone, { sheen: [string, string]; rim: string; top: string; blur: 'light' | 'dark'; tint?: string; scheme?: 'light' | 'dark' }> = {
   light: { sheen: ['rgba(255,255,255,0.66)', 'rgba(255,255,255,0.26)'], rim: G.rimSoft, top: 'rgba(255,255,255,0.95)', blur: 'light' },
   sheet: { sheen: ['rgba(255,255,255,0.74)', 'rgba(255,255,255,0.54)'], rim: G.rim, top: C.white, blur: 'light' },
-  purple: { sheen: ['rgba(132,114,255,0.92)', 'rgba(98,80,232,0.78)'], rim: 'rgba(255,255,255,0.45)', top: 'rgba(255,255,255,0.65)', blur: 'light', tint: 'rgba(110,94,240,0.78)' },
+  purple: { sheen: ['rgba(106,91,232,0.97)', 'rgba(91,75,214,0.95)'], rim: 'rgba(255,255,255,0.45)', top: 'rgba(255,255,255,0.65)', blur: 'light', tint: 'rgba(110,94,240,0.78)' },
   lime: { sheen: ['rgba(214,248,130,0.95)', 'rgba(176,226,70,0.8)'], rim: G.rimSoft, top: C.white, blur: 'light', tint: 'rgba(190,236,90,0.85)' },
-  sky: { sheen: ['rgba(92,190,240,0.94)', 'rgba(40,150,215,0.84)'], rim: 'rgba(255,255,255,0.6)', top: 'rgba(255,255,255,0.8)', blur: 'light', tint: 'rgba(50,160,225,0.82)' },
+  sky: { sheen: ['rgba(36,118,160,0.97)', 'rgba(29,95,128,0.96)'], rim: 'rgba(255,255,255,0.6)', top: 'rgba(255,255,255,0.8)', blur: 'light', tint: 'rgba(50,160,225,0.82)' },
   dark: { sheen: ['rgba(255,255,255,0.2)', 'rgba(255,255,255,0.06)'], rim: 'rgba(255,255,255,0.22)', top: 'rgba(255,255,255,0.4)', blur: 'dark', tint: 'rgba(30,26,64,0.35)', scheme: 'dark' },
   darkSheet: { sheen: ['rgba(30,26,64,0.66)', 'rgba(20,18,44,0.86)'], rim: 'rgba(255,255,255,0.22)', top: 'rgba(255,255,255,0.35)', blur: 'dark', tint: 'rgba(20,18,44,0.6)', scheme: 'dark' },
 };
@@ -79,7 +79,7 @@ export const F = {
 
 /** Text sizes by role. Pair with a weight from F (via `<T w>`). */
 export const TYPE = {
-  micro: 11, // units, tiny captions
+  micro: 12, // units, tiny captions (12 is the floor for any text)
   label: 12, // secondary lines, tile labels
   body: 14, // default text, list titles
   heading: 17, // section and card titles

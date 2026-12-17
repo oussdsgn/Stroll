@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BlurredPark, Glass, GlassButton, GlassScreen } from '@/components/glass';
@@ -91,7 +92,7 @@ function PeopleLive() {
       />
 
       <View style={[styles.top, { top: insets.top + 12 }]}>
-        <GlassButton label="Sharing and privacy" onPress={() => router.push('/people/privacy')}>
+        <GlassButton label="Sharing and privacy" style={styles.mapBtn} onPress={() => router.push('/people/privacy')}>
           <ShieldIcon color={C.ink} />
         </GlassButton>
         <Glass radius={R.pill} style={styles.seg}>
@@ -103,7 +104,7 @@ function PeopleLive() {
             </Pressable>
           ))}
         </Glass>
-        <GlassButton label="Friends and invites" onPress={() => router.push('/people/friends')}>
+        <GlassButton label="Friends and invites" style={styles.mapBtn} onPress={() => router.push('/people/friends')}>
           <UserPlusIcon color={C.ink} />
         </GlassButton>
       </View>
@@ -227,12 +228,16 @@ function PeopleLive() {
   );
 }
 
+const MAP_FILL = 'rgba(250,250,252,0.92)';
+
 const styles = StyleSheet.create({
   top: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  seg: { flexDirection: 'row', padding: 4 },
+  // the map is a native GL view the blur can't see, so controls over it need their own fill
+  seg: { flexDirection: 'row', padding: 4, backgroundColor: MAP_FILL },
   segItem: { borderRadius: R.pill, paddingHorizontal: 16, paddingVertical: 9 },
   chipRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 13, paddingVertical: 7 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 13, paddingVertical: 7, backgroundColor: MAP_FILL },
+  mapBtn: { backgroundColor: MAP_FILL, borderRadius: R.pill },
   dot: { width: 8, height: 8, borderRadius: R.pill },
   bottom: { position: 'absolute', left: 0, right: 0, gap: 10, paddingBottom: 10 },
   card: { width: 268, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },

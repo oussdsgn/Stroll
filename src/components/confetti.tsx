@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { R } from '@/constants/theme';
 
 const COLORS = ['#2FA84F', '#B8E86B', '#FF7A45', '#F5A524', '#2F8CF0', '#F2546B'];
@@ -36,6 +36,8 @@ function Piece({ i, w, h }: { i: number; w: number; h: number }) {
 /** A one-shot burst of confetti over the whole screen. */
 export function Confetti({ count = 70 }: { count?: number }) {
   const { width, height } = useWindowDimensions();
+  const still = useReducedMotion();
+  if (still) return null;
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {Array.from({ length: count }, (_, i) => (

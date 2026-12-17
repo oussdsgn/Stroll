@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable } from '@/components/press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BlurredPark, GlassButton, GlassScreen } from '@/components/glass';
@@ -55,12 +56,12 @@ export default function PlanScreen() {
 
   return (
     <GlassScreen backdrop={<BlurredPark shift={0.85} />}>
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 24, gap: 16 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 24, gap: 16 }} keyboardShouldPersistTaps="handled">
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <T w="heavy" style={{ fontSize: TYPE.stat }}>
           Plan a workout
         </T>
-        <GlassButton label="Close" onPress={() => router.back()} size={40}>
+        <GlassButton label="Close" onPress={() => router.back()}>
           <CloseIcon size={18} color={C.ink} />
         </GlassButton>
       </View>

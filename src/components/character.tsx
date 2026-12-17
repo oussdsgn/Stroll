@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import LottieView from 'lottie-react-native';
 import { useEffect, useState } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import type { Sport } from '@/lib/game';
 
@@ -46,7 +47,9 @@ export function characterWidth(kind: Sport | 'dog', height: number) {
  * Stroll's character (the purple and lime Groovy walker) doing a sport, sized so the figure itself is
  * `height` tall from head to feet and sits on the bottom of its box. `play={false}` holds one pose.
  */
-export function Character({ kind, height, play = true, speed = 1, style }: { kind: Sport | 'dog'; height: number; play?: boolean; speed?: number; style?: StyleProp<ViewStyle> }) {
+export function Character({ kind, height, play: playProp = true, speed = 1, style }: { kind: Sport | 'dog'; height: number; play?: boolean; speed?: number; style?: StyleProp<ViewStyle> }) {
+  const still = useReducedMotion();
+  const play = playProp && !still;
   const width = characterWidth(kind, height);
   if (kind === 'swim') return <Swimmer height={height} width={width} play={play} speed={speed} style={style} />;
   const b = BOX[kind];

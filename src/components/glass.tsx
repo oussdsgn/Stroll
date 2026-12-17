@@ -17,6 +17,7 @@ import { usePending, type PressHandler } from './use-pending';
 export type Tone = GlassTone;
 
 const LIQUID = Platform.OS === 'ios' && isLiquidGlassAvailable();
+const OPAQUE_SHEEN: [string, string] = ['rgba(250,250,252,0.95)', 'rgba(244,243,250,0.9)'];
 const TONES = GLASS_TONES;
 
 type ViewRef = ComponentRef<typeof View>;
@@ -47,10 +48,12 @@ export function Glass({ tone = 'light', radius = 26, style, children, interactiv
       </GlassView>
     );
   }
+  // Android without a blur target (tab bar, modal sheets) has no blur at all: a light sheen alone lets the text behind read through.
+  const sheen = Platform.OS === 'android' && !target && (tone === 'light' || tone === 'sheet') ? OPAQUE_SHEEN : t.sheen;
   return (
     <View style={[{ borderRadius: radius, overflow: 'hidden', borderWidth: 1, borderColor: t.rim, borderTopColor: t.top, zIndex: 0 }, style]}>
       <BlurView pointerEvents="none" intensity={tone === 'sheet' || tone === 'darkSheet' ? 60 : 40} tint={t.blur} blurTarget={target ?? undefined} blurMethod={Platform.OS === 'android' && target ? 'dimezisBlurViewSdk31Plus' : 'none'} style={[StyleSheet.absoluteFill, BEHIND]} />
-      <LinearGradient pointerEvents="none" colors={t.sheen} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={[StyleSheet.absoluteFill, BEHIND]} />
+      <LinearGradient pointerEvents="none" colors={sheen} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={[StyleSheet.absoluteFill, BEHIND]} />
       {children}
     </View>
   );
@@ -62,7 +65,7 @@ const ON_DARK: Tone[] = ['purple', 'sky', 'dark', 'darkSheet'];
  * A round glass button (back, close, lock, pause…). `disabled` dims it and ignores presses; `loading`
  * (or a Promise returned from `onPress`) shows a spinner in place of the icon and ignores presses.
  */
-export function GlassButton({ label, onPress, children, size = 46, tone = 'light', style, disabled = false, loading = false }: { label: string; onPress: PressHandler; children: ReactNode; size?: number; tone?: Tone; style?: StyleProp<ViewStyle>; disabled?: boolean; loading?: boolean }) {
+export function GlassButton({ label, onPress, children, size = 48, tone = 'light', style, disabled = false, loading = false }: { label: string; onPress: PressHandler; children: ReactNode; size?: number; tone?: Tone; style?: StyleProp<ViewStyle>; disabled?: boolean; loading?: boolean }) {
   const [busy, press] = usePending(onPress, loading);
   return (
     <Pressable

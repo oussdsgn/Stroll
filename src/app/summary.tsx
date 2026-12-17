@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/press';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -58,7 +59,7 @@ export default function Summary() {
 
   return (
     <GlassScreen backdrop={<BlurredPark shift={0.4} />}>
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         {x.route.length > 1 ? (
           <View>
             <RealMap route={x.route} height={360 + insets.top} color={meta.color} radius={0} creditTop={insets.top + 70} />
@@ -84,7 +85,7 @@ export default function Summary() {
           </GlassButton>
         </View>
 
-        <Glass tone="sheet" radius={R.sheet} style={styles.sheet}>
+        <Glass tone="sheet" radius={R.sheet} style={[styles.sheet, { paddingBottom: insets.bottom + 24 }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={{ flex: 1 }}>
               <T style={{ fontSize: TYPE.body, color: C.muted }}>
@@ -139,7 +140,7 @@ const styles = StyleSheet.create({
   back: { position: 'absolute', left: 18 },
   expand: { position: 'absolute', right: 16 },
   expandChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8 },
-  sheet: { marginTop: -30, minHeight: 520, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24, gap: 14 },
+  sheet: { flexGrow: 1, marginTop: -30, minHeight: 520, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24, gap: 14 },
   avatar: { width: 74, height: 74, borderRadius: R.md, backgroundColor: C.purple, overflow: 'hidden', borderWidth: 3, borderColor: 'rgba(255,255,255,0.9)' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   stat: { width: '48.4%', ...frost, borderRadius: R.md, paddingHorizontal: 14, paddingVertical: 12 },

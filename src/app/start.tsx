@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CardScene, Character } from '@/components/character';
@@ -54,7 +55,7 @@ export default function Start() {
           <T w="heavy" style={{ fontSize: TYPE.stat }}>
             What are we doing?
           </T>
-          <GlassButton label="Close" onPress={() => router.back()} size={40}>
+          <GlassButton label="Close" onPress={() => router.back()}>
             <CloseIcon size={18} color={C.ink} />
           </GlassButton>
         </View>

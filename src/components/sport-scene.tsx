@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import LottieView from 'lottie-react-native';
 import { useEffect, useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
 import Svg, { Path } from 'react-native-svg';
 
@@ -44,8 +44,10 @@ const WATER = 0.5; // swimming: the pool's surface, as a share of the stage heig
  * both faster at a fast pace; resting pauses them and the character breathes. Swimming plays the
  * same character's front-crawl loop at the surface of a pool, with lane ropes and the water moving past.
  */
-export function SportScene({ sport, height, resting, fast = false, radius = 32, night = false, dog = true }: { sport: Sport; height: number; resting: boolean; fast?: boolean; radius?: number; night?: boolean; dog?: boolean }) {
+export function SportScene({ sport, height, resting: restingProp, fast = false, radius = 32, night = false, dog = true }: { sport: Sport; height: number; resting: boolean; fast?: boolean; radius?: number; night?: boolean; dog?: boolean }) {
   const { width } = useWindowDimensions();
+  const still = useReducedMotion(); // Reduce Motion: hold the scene as if resting
+  const resting = restingProp || still;
   const tileW = height * PARK_RATIO;
   const swim = sport === 'swim';
   const speed = fast ? FAST : 1;
@@ -78,10 +80,10 @@ export function SportScene({ sport, height, resting, fast = false, radius = 32, 
   }, [resting, speed, pxPerSec, loopW, scrollX, breath]);
 
   useEffect(() => {
-    if (!swim) return;
+    if (!swim || still) return;
     bob.set(withRepeat(withTiming(1, { duration: fast ? 650 : 900, easing: Easing.inOut(Easing.sin) }), -1, true));
     return () => cancelAnimation(bob);
-  }, [swim, fast, bob]);
+  }, [swim, still, fast, bob]);
 
   const scrollStyle = useAnimatedStyle(() => ({ transform: [{ translateX: scrollX.get() }] }));
   const breathStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: 1 + 0.012 * breath.get() }, { scaleY: 1 + 0.025 * breath.get() }] }));

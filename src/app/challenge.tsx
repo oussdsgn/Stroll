@@ -69,7 +69,7 @@ export default function ChallengeScreen() {
         <T w="heavy" style={{ flex: 1, fontSize: TYPE.body }}>
           {done ? `+${c.xp} XP earned` : pct === 0 ? `Finish it for +${c.xp} XP` : `${100 - pct}% to go`}
         </T>
-        {!done ? <BigButton label={live ? 'Back to workout' : 'Keep going'} variant="dark" onPress={start} style={{ height: 38, paddingHorizontal: 14 }} /> : null}
+        {!done ? <BigButton label={live ? 'Back to workout' : pct === 0 ? `Start ${c.sport === 'any' ? 'now' : SPORTS[c.sport].noun}` : 'Keep going'} variant="dark" onPress={start} style={{ height: 48, paddingHorizontal: 16 }} /> : null}
       </View>
 
       <Card style={{ gap: 6 }}>
